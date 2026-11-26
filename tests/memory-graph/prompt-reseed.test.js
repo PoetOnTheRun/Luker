@@ -48,6 +48,34 @@ describe('reseedNodeTypeSchemaPrompts', () => {
         expect(stale[2].extractionInstructions).toBe('用户自定义类型中文说明');
     });
 
+    test('repairs an instruction that cites the retired writing standard without carrying it', () => {
+        // An instruction someone already hand-translated: no CJK left, but it
+        // still points at a standard the extraction prompt no longer contains.
+        const stale = [{
+            id: 'event',
+            extractionInstructions: 'Event decision: MANDATORY — exactly one event node per batch.\n'
+                + 'The complete turn inventory in EVENT_SUMMARY_RULES_BODY §5 Step 1a is a hard constraint.\n'
+                + 'See the event summary writing standard for the exact layout.',
+        }];
+        expect(reseedNodeTypeSchemaPrompts({ nodeTypeSchema: stale })).toBe(true);
+        expect(stale[0].extractionInstructions).toBe(builtin('event').extractionInstructions);
+        // The refreshed text inlines the standard, so the rule stops matching.
+        expect(reseedNodeTypeSchemaPrompts({ nodeTypeSchema: stale })).toBe(false);
+    });
+
+    test('leaves a self-contained instruction alone when it carries the standard it cites', () => {
+        const selfContained = [{
+            id: 'event',
+            compression: {
+                summarizeInstruction: 'You compress N child event nodes into one rollup.\n'
+                    + '# Event summary writing standard (rule spec for the event.summary field)\n'
+                    + 'Rollups use the outline format; EVENT_SUMMARY_RULES_BODY at the end covers leaves.',
+            },
+        }];
+        expect(reseedNodeTypeSchemaPrompts({ nodeTypeSchema: selfContained })).toBe(false);
+        expect(selfContained[0].compression.summarizeInstruction).toContain('at the end covers leaves');
+    });
+
     test('is a no-op once the schema is English', () => {
         expect(reseedNodeTypeSchemaPrompts({ nodeTypeSchema: structuredClone(defaultNodeTypeSchema) })).toBe(false);
     });
