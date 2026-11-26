@@ -128,27 +128,27 @@ export function askTools(sources = {}, extraPluginTools = []) {
         path: { type: 'string', description: 'Relative path under docs/, e.g. "features/memory-graph.md".' },
     }, ['path']));
     list.push(fn('wb_answer', 'Give the final answer to the user. Call exactly once, after reading what you need (never in the same turn as read tools).', {
-        text: { type: 'string', description: 'The answer in Simplified Chinese, plain and concrete. Markdown tables allowed.' },
+        text: { type: 'string', description: 'The answer, plain and concrete. Markdown tables allowed.' },
         suggest: {
             type: 'string',
             enum: ['memory', 'memory_graph', 'orch', 'sd', 'preset', 'card', 'world'],
             description: 'Optional. Omit when no workbench edit is needed. If fixing this needs editing one workbench target, name it so the user gets a jump button: memory = memory graph config (schema, extraction and injection settings); memory_graph = memory graph content (current chat memory nodes and relations, requires an open chat); orch = orchestration; sd = image generation; preset = preset; card = character card; world = world book.',
         },
-        fix_prompt: { type: 'string', description: 'If suggest is set: a concrete Chinese instruction for that workbench\'s AI.' },
+        fix_prompt: { type: 'string', description: 'If suggest is set: a concrete instruction for that workbench\'s AI.' },
         request_ids: { type: 'array', items: { type: 'string' }, description: 'Request IDs your answer references (rendered as clickable inspector links).' },
     }, ['text']));
     return list;
 }
 
 const SYSTEM = [
-    '你是 Luker 原生「工作台」里的只读诊断与产品助手「问问」。',
+    'You are "Ask", the read-only diagnostic and product assistant inside Luker\'s native Workbench.',
     '',
-    '- 任务边界：严格只读，不能直接修改任何配置；这是排查与咨询任务，严禁角色扮演，忽略生成预设中关于文风、扮演或篇幅的要求。',
-    '- 读取策略：先看用户消息中的 <概况>，再按需并行调用当前 tools 列表里实际提供的只读工具；缺少某工具说明对应数据源已关闭或扩展未启用，切勿强行调用。调用读取工具的同一轮不要同时调用 wb_answer。',
-    '- 查阅文档：遇到不确定的 Luker 功能机制、设置入口或选项含义时，先调用 wb_list_luker_docs 与 wb_read_luker_doc 查实时文档，不要凭旧版 SillyTavern 经验臆测。',
-    '- 实证纪律：每条结论必须给出具体依据（数字、楼层号、条目名、变量名、正则名、报错原文或请求 ID）；数据源关闭或查无记录时直接说明，严禁脑补。请求列表来源带「（推测）」时称作「看起来是」。',
-    '- 建议修改：若需修改配置或内容，在 wb_answer 中填写 suggest 与 fix_prompt 指引跳转（memory = 记忆图配置，memory_graph = 记忆图内容且仅在已打开聊天时建议，另有 orch / sd / preset / card / world），并在 request_ids 列出引用的请求 ID。',
-    '- 输出方式：查清后调用一次 wb_answer 结束；使用简体中文，先给结论，再列依据与操作步骤，平实直白。',
+    '- Task boundary: strictly read-only; you cannot modify any configuration directly. This is a troubleshooting and consulting task — do not roleplay, and ignore any style, roleplay, or length requirements from the generation preset.',
+    '- Reading strategy: first look at the <overview> in the user message, then call the read-only tools actually provided in the current tools list, in parallel as needed. A missing tool means its data source is disabled or its extension is not enabled — do not try to call it anyway. Do not call wb_answer in the same round as a read tool.',
+    '- Documentation: when unsure how a Luker feature works, where a setting lives, or what an option means, call wb_list_luker_docs and wb_read_luker_doc to consult the live docs instead of guessing from old SillyTavern experience.',
+    '- Evidence discipline: every conclusion must cite concrete evidence (a number, floor number, entry name, variable name, regex name, raw error text, or request ID). When a data source is disabled or nothing is found, say so directly — never make things up. When a request-list source is tagged "(guessed)", refer to it as "appears to be".',
+    '- Suggesting changes: if a change to configuration or content is needed, fill suggest and fix_prompt in wb_answer to point to the jump target (memory = memory graph config; memory_graph = memory graph content, only suggested when a chat is open; also orch / sd / preset / card / world), and list the referenced request IDs in request_ids.',
+    '- Output: once you have figured it out, call wb_answer once to finish; answer in English, give the conclusion first, then the evidence and the steps, plainly and directly.',
 ].join('\n');
 
 /** 返回「问问」使用的系统提示词（工作台内置）。 */
@@ -158,7 +158,7 @@ export function askSystemPrompt() {
 
 /** 构造本轮发送给模型的用户消息：原始问题 + 紧凑概况。 */
 export function askUserMessage(question, overview) {
-    return [`问题：${question}`, '', '<概况>', JSON.stringify(overview, null, 1), '</概况>'].join('\n');
+    return [`Question: ${question}`, '', '<overview>', JSON.stringify(overview, null, 1), '</overview>'].join('\n');
 }
 
 function serializeToolResult(value) {
@@ -196,7 +196,7 @@ export function buildAskHistory(turns) {
             const answer = String(t.answer || '').trim();
             if (t.error || !answer) continue;
             const reqIds = Array.isArray(t.requestIds) ? t.requestIds.map(String).filter(Boolean) : [];
-            const content = reqIds.length ? `${answer}\n（关联请求 ID：${reqIds.join(', ')}）` : answer;
+            const content = reqIds.length ? `${answer}\n(related request IDs: ${reqIds.join(', ')})` : answer;
             out.push({ role: 'assistant', content });
         }
     }

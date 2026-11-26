@@ -190,12 +190,12 @@ describe('director default system prompt — concrete for the default profile', 
         expect(text).toMatch(/(meta-narration|fourth-wall|substrate name)/i);
         // Forbidden substrate keywords must be enumerated so the model
         // gets a concrete list, not just an abstract principle.
-        expect(text).toMatch(/世界书/);
         expect(text).toMatch(/lorebook/);
-        expect(text).toMatch(/角色卡|character card/);
-        // Forbidden patterns: the specific "这是世界书里写的那种 X" shape
-        // and English "according to the lorebook" gloss.
-        expect(text).toMatch(/这是世界书里写的那种|according to the lorebook/);
+        expect(text).toMatch(/character card/);
+        expect(text).toMatch(/memory graph/);
+        // Forbidden patterns: the specific "this is the kind of X the lorebook
+        // describes" shape and the "according to the lorebook" gloss.
+        expect(text).toMatch(/this is the kind of X the lorebook describes|according to the lorebook/);
     });
 
     test('voice_critic description advertises Hard-fail meta-narration scan', () => {
@@ -218,10 +218,9 @@ describe('director default system prompt — concrete for the default profile', 
         // phrase, show an in-world replacement, and flag narration as the
         // higher-risk site.
         const text = buildDirectorDefaultSystemPrompt();
-        expect(text).toMatch(/上一轮|上一回合|本轮/);
         expect(text).toMatch(/previous round|this turn|last reply/);
-        expect(text).toMatch(/昨夜|三天前|before the storm/i);
-        expect(text).toMatch(/narration|旁白/i);
+        expect(text).toMatch(/last night|three days ago|before the storm/i);
+        expect(text).toMatch(/narration/i);
     });
 
     test('voice_critic description also advertises Class B platform-frame scan', () => {

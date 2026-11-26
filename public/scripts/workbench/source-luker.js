@@ -440,8 +440,8 @@ export async function aiTest(role) {
     const tools = [{ type: 'function', function: { name: 'wb_ok', description: 'Call this once to confirm the connection works.', parameters: { type: 'object', properties: {}, additionalProperties: false } } }];
     const { executeToolTurn } = await import('../iteration-library/runner.js');
     const messages = [
-        { role: 'system', content: '这是连接测试。调用 wb_ok 工具一次，不要输出别的。' },
-        { role: 'user', content: '测试连接' },
+        { role: 'system', content: 'This is a connection test. Call the wb_ok tool once and output nothing else.' },
+        { role: 'user', content: 'Test connection' },
     ];
     for (let attempt = 0; attempt <= 2; attempt += 1) {
         const resp = await aiRequest(role, { messages, tools, activity: false });
@@ -588,7 +588,7 @@ function chatMessages({ from, to, floors, search = '' } = {}) {
         const varOpsCount = Array.isArray(m.extra?.var_ops) ? m.extra.var_ops.length : 0;
         return {
             floor: i,
-            who: m.is_user ? '用户' : m.is_system ? '系统' : (m.name || i18n('Character')),
+            who: m.is_user ? 'User' : m.is_system ? 'System' : (m.name || i18n('Character')),
             text: String(m.mes || ''),
             model: m.extra?.model || '',
             ...(swipesCount > 1 ? { swipes: swipesCount, swipeId: Number(m.swipe_id || 0) } : {}),
@@ -615,7 +615,7 @@ function chatMessages({ from, to, floors, search = '' } = {}) {
             matchedFloors: hits,
             maxSpan,
             cappedBySetting,
-            ...(cappedBySetting ? { hint: `当前设置限制每次最多读取 ${maxSpan} 楼；可不带 search 指定 from/to 分段读取其余命中楼层，或在设置中调大「聊天原文最多带几楼」。` } : {}),
+            ...(cappedBySetting ? { hint: `The current setting limits reads to ${maxSpan} floors at a time; you can read the remaining matched floors in segments by passing from/to without search, or increase "Chat raw text floors" in settings.` } : {}),
             messages: picked.map(formatFloor).filter(Boolean),
         };
     }
@@ -650,7 +650,7 @@ function chatMessages({ from, to, floors, search = '' } = {}) {
         returnedRange: out.length ? [out[0].floor, out[out.length - 1].floor] : [],
         maxSpan,
         cappedBySetting,
-        ...(cappedBySetting ? { hint: `当前设置限制单次最多读取 ${maxSpan} 楼（已返回 ${start}–${end} 楼）；如需查更早内容可传 search 或分段传 from/to。` } : {}),
+        ...(cappedBySetting ? { hint: `The current setting limits a single read to ${maxSpan} floors (returned floors ${start}–${end}); to look further back, pass search or pass from/to in segments.` } : {}),
         messages: out,
     };
 }
@@ -658,7 +658,7 @@ function chatMessages({ from, to, floors, search = '' } = {}) {
 function characterFields({ fields } = {}) {
     const ctx = getContext();
     const c = currentCharacter(ctx);
-    if (!c) return { error: '未选择角色卡（或在群聊里）' };
+    if (!c) return { error: 'No character card selected (or in a group chat)' };
     const full = ctx.characters[c.index] || {};
     const data = full.data || {};
     const all = {
@@ -758,10 +758,10 @@ async function worldInfoTrace({ search = '', only_activated = false, limit = nul
     const ctx = getContext();
     const snap = await ctx?.chatWorldInfo?.getActivationTrace?.();
     if (!snap || !Array.isArray(snap.entries)) {
-        return { available: false, message: '当前环境未提供世界书激活追踪数据' };
+        return { available: false, message: 'The current environment does not provide world info activation trace data' };
     }
     if (!snap.entries.length) {
-        return { scopeKey: snap.scopeKey, total: 0, entries: [], message: '当前聊天尚未产生世界书扫描追踪记录（至少生成一次回复后才会记录）' };
+        return { scopeKey: snap.scopeKey, total: 0, entries: [], message: 'This chat has not produced a world info scan trace yet (at least one reply must be generated first)' };
     }
 
     const maxItems = isExplicitFiniteNumber(limit) && Number(limit) > 0 ? Math.floor(Number(limit)) : Infinity;
@@ -827,7 +827,7 @@ async function worldInfoTrace({ search = '', only_activated = false, limit = nul
 /** 读取当前聊天变量、可选全局变量与最近带变量操作的楼层日志（Variable Op Log）。 */
 function readVariables({ search = '', include_global = false, op_floors = null } = {}) {
     const ctx = getContext();
-    if (!ctx) return { error: 'Luker 上下文不可用' };
+    if (!ctx) return { error: 'Luker context unavailable' };
     const needle = String(search || '').trim().toLowerCase();
     const maxOpFloors = isExplicitFiniteNumber(op_floors) && Number(op_floors) > 0
         ? Math.floor(Number(op_floors))
@@ -874,7 +874,7 @@ function readVariables({ search = '', include_global = false, op_floors = null }
         if (needle && !filteredOps.length) continue;
         floorOps.push({
             floor: i,
-            who: m.is_user ? '用户' : (m.name || i18n('Character')),
+            who: m.is_user ? 'User' : (m.name || i18n('Character')),
             ops: filteredOps,
         });
     }
@@ -885,7 +885,7 @@ function readVariables({ search = '', include_global = false, op_floors = null }
 /** 读取 Luker 生效的正则脚本（全局/角色/预设/插件通道），排查吞字、乱码或状态栏异常。 */
 function readRegexScripts({ scope = 'all', search = '', only_enabled = true, id = '' } = {}) {
     const ctx = getContext();
-    if (!ctx?.regex) return { available: false, message: '当前环境未暴露正则接口' };
+    if (!ctx?.regex) return { available: false, message: 'The current environment does not expose the regex interface' };
     const regexDisabled = Array.isArray(ctx.extensionSettings?.disabledExtensions)
         && ctx.extensionSettings.disabledExtensions.includes('regex');
     const types = ctx.regex.SCRIPT_TYPES || { GLOBAL: 0, SCOPED: 1, PRESET: 2 };
@@ -910,7 +910,7 @@ function readRegexScripts({ scope = 'all', search = '', only_enabled = true, id 
             buckets.push({
                 scope: bucketScope,
                 id: String(s.id || ''),
-                name: String(s.scriptName || s.id || '未命名正则'),
+                name: String(s.scriptName || s.id || 'Unnamed regex'),
                 enabled: !s.disabled,
                 ...(bucketScope === 'character' || bucketScope === 'preset' ? { allowed: Boolean(allowedKeys?.has(scriptKey(s))) } : {}),
                 ...(bucketScope === 'plugin' ? { owner: String(s.__runtime_owner || '') } : {}),
@@ -963,7 +963,7 @@ function parseProfileBool(value) {
 /** 读取脱敏后的 API 连接配置列表、当前活动连接与工作台问问目标。 */
 function readConnections(registry = defaultRegistry) {
     const ctx = getContext();
-    if (!ctx) return { error: 'Luker 上下文不可用' };
+    if (!ctx) return { error: 'Luker context unavailable' };
     const list = ctx.connectionProfiles?.list?.() || [];
     const profiles = list.map(p => ({
         name: String(p?.name || ''),
@@ -988,7 +988,7 @@ function readConnections(registry = defaultRegistry) {
 /** 读取跨作用域（全局/预设/编排方案/角色卡）的 Skills 技能清单。 */
 async function readSkills() {
     const ctx = getContext();
-    if (!ctx) return { error: 'Luker 上下文不可用' };
+    if (!ctx) return { error: 'Luker context unavailable' };
     if (typeof ctx.skills?.list !== 'function') return { available: false };
     try {
         const items = await ctx.skills.list({ scope: 'all' });
@@ -1010,7 +1010,7 @@ async function readSkills() {
 /** 读取脱敏后的 Luker 运行环境与扩展状态（扩展清单、Hook Order、搜索工具、同步）。 */
 async function readLukerEnv({ part = 'summary' } = {}, registry = defaultRegistry) {
     const ctx = getContext();
-    if (!ctx) return { error: 'Luker 上下文不可用' };
+    if (!ctx) return { error: 'Luker context unavailable' };
 
     const safeExtensions = () => {
         const installed = ctx.listExtensionNames?.() || [];
@@ -1115,14 +1115,14 @@ function presetDetail({ entry = '' } = {}) {
                 hit = fuzzy[0];
             } else if (fuzzy.length > 1) {
                 return {
-                    error: `「${entry}」匹配到多个条目，请指定更精确的名称`,
+                    error: `"${entry}" matched multiple entries; specify a more precise name`,
                     candidates: fuzzy.map(p => ({ name: p.name || p.identifier, identifier: p.identifier, enabled: p.enabled })),
                 };
             }
         }
         return hit
             ? { name: hit.name, identifier: hit.identifier, enabled: hit.enabled, role: hit.role, injection_position: hit.injection_position ?? null, injection_depth: hit.injection_depth ?? null, content: String(hit.content || '') }
-            : { error: `没有叫「${entry}」的条目`, available: items.map(p => p.name || p.identifier) };
+            : { error: `No entry named "${entry}"`, available: items.map(p => p.name || p.identifier) };
     }
     const pl = body.extensions?.preset_lorebook;
     let presetLorebook = null;
@@ -1346,7 +1346,7 @@ export function askReaders({ redactText = true, suggestions = () => [], sources 
                         out.messages = [formatInspectorMessage(allMsgs[idx], idx)];
                     } else {
                         out.messages = [];
-                        out.messageError = `消息索引 ${idx} 越界（共 ${allMsgs.length} 条，范围 0–${Math.max(0, allMsgs.length - 1)}）`;
+                        out.messageError = `Message index ${idx} out of range (${allMsgs.length} total, range 0–${Math.max(0, allMsgs.length - 1)})`;
                     }
                 } else if (Number(tail_messages) > 0) {
                     const tailCount = Math.max(1, Math.floor(Number(tail_messages)));
@@ -1401,7 +1401,7 @@ export function askReaders({ redactText = true, suggestions = () => [], sources 
         readers.wb_read_preset = async (args) => presetDetail(args);
         readers.wb_read_last_prompt = async () => {
             const snap = await loadSnapshot(registry);
-            return snap?.budget || { error: '还没有提示词数据（要先生成一次回复，且是对话补全接口）' };
+            return snap?.budget || { error: 'No prompt-token data yet (generate one reply first, via a chat-completion endpoint)' };
         };
         readers.wb_read_variables = async (args) => readVariables(args);
         readers.wb_read_regex = async (args) => readRegexScripts(args);
@@ -1468,23 +1468,23 @@ export async function askOverview({
             memoryTokens = mTok;
         }
         const budget = chat.chatId && chat.floors > 0 ? await budgetPart(memoryTokens) : null;
-        raw.聊天 = chat.label ? `${chat.label}${chat.group ? '（群聊）' : ''}，${chat.floors} 楼` : '没有打开聊天';
-        raw.角色卡 = card?.name || i18n('None selected');
-        raw.世界书 = books.length ? books : '无绑定';
-        raw.预设 = preset?.name || '';
-        raw.连接 = connectionName(ctx);
-        raw.提示词 = budget
-            ? Object.fromEntries([['合计', budget.total], ['上限', budget.max], ...budget.parts.map(p => [p.label, p.tokens])])
-            : '没有数据';
+        raw.chat = chat.label ? `${chat.label}${chat.group ? ' (group chat)' : ''}, ${chat.floors} floors` : 'No chat open';
+        raw.character = card?.name || i18n('None selected');
+        raw.worldBooks = books.length ? books : 'none bound';
+        raw.preset = preset?.name || '';
+        raw.connection = connectionName(ctx);
+        raw.promptBudget = budget
+            ? Object.fromEntries([['total', budget.total], ['limit', budget.max], ...budget.parts.map(p => [p.label, p.tokens])])
+            : 'no data';
         const vars = variablesPart(ctx);
         if (vars.count > 0 || vars.opFloors > 0) {
-            raw.变量 = { 聊天变量数: vars.count, 含操作日志楼层数: vars.opFloors };
+            raw.variables = { chatVariables: vars.count, floorsWithOpLog: vars.opFloors };
         }
         const regexInfo = regexPart(ctx);
         if (regexInfo.disabled) {
-            raw.正则 = '扩展已关闭';
+            raw.regex = 'extension disabled';
         } else if (regexInfo.enabledCount !== null) {
-            raw.正则 = `启用 ${regexInfo.enabledCount} 条`;
+            raw.regex = `${regexInfo.enabledCount} enabled`;
         }
     }
 
@@ -1506,25 +1506,25 @@ export async function askOverview({
         const searchOn = Boolean(searchToolsCfg?.enabled || searchToolsCfg?.preRequestEnabled);
         if (Array.isArray(installedExt) && installedExt.length) {
             const disabled = new Set(Array.isArray(ctx.extensionSettings?.disabledExtensions) ? ctx.extensionSettings.disabledExtensions : []);
-            raw.环境 = {
-                启用扩展数: installedExt.filter(n => !disabled.has(n)).length,
-                联网搜索: searchOn ? '开' : '关',
+            raw.environment = {
+                enabledExtensions: installedExt.filter(n => !disabled.has(n)).length,
+                webSearch: searchOn ? 'on' : 'off',
             };
         }
     }
 
     if (effectiveSources.inspector) {
         try {
-            raw.最近的请求 = (await listRequests({ limit: 8 })).map(e => describeRequest(e, e.attr));
+            raw.requests = (await listRequests({ limit: 8 })).map(e => describeRequest(e, e.attr));
         } catch (err) {
             console.error('[workbench] failed to list recent requests for overview:', err);
-            raw.最近的请求 = i18n('Unreadable');
+            raw.requests = i18n('Unreadable');
         }
     }
 
     if (effectiveSources.frontLogs) {
         const debug = debugLoggingOn();
-        raw.调试日志开关 = debug === null ? '未知' : debug ? '开' : '关';
+        raw.debugLogging = debug === null ? 'unknown' : debug ? 'on' : 'off';
     }
 
     return finishOverview(raw, {
@@ -1550,7 +1550,7 @@ export function lastReply(ctx = getContext()) {
     for (let i = chat.length - 1; i >= 0; i--) {
         const m = chat[i];
         if (m && !m.is_user && !m.is_system && m.mes) {
-            return `（第 ${i} 楼，${m.name || i18n('Character')}）\n${String(m.mes)}`;
+            return `(floor ${i}, ${m.name || i18n('Character')})\n${String(m.mes)}`;
         }
     }
     return '';

@@ -1456,7 +1456,7 @@ export const DEFAULT_DIRECTOR_ITERATION_MODE_BLOCK = [
     '- ✗ "User wants more emphasis on family lineage" — interpretation prescribing direction',
     '- ✓ "Lorebook entry says POV must be second-person" — observation of authoritative directive',
     '- ✗ "Use second-person POV this turn" — prescription (the main agent\'s call given the observation)',
-    '- ✓ "User\'s last message includes \'(写慢些)\' as a parenthetical aside" — raw signal',
+    '- ✓ "User\'s last message includes \'(slow down)\' as a parenthetical aside" — raw signal',
     '- ✗ "Slow down the pacing here" — prescription',
     '',
     'Why: interpretation is the main agent\'s privilege. Letting scouts moonlight as interpreters (1) feeds the main agent pre-chewed conclusions instead of raw data, biasing it; (2) lets multiple scouts contradict each other on interpretation while their underlying observations are all valid.',

@@ -14,7 +14,7 @@ You look across two sources:
 
 SOURCE 1 — The user's most recent input(s) in chat:
 - Explicit asks: direct requests for the upcoming turn ("do X", "write more Y", "skip ahead", "slow down", "I want to see Z")
-- Parenthetical / OOC asides: bracketed meta-instructions like "(写慢些)", "((OOC: more sensory detail))", "【please use second-person】". These are the user speaking to the AUTHOR, not the in-character speaking. Surface them verbatim.
+- Parenthetical / OOC asides: bracketed meta-instructions like "(write slower)", "((OOC: more sensory detail))", "[please use second-person]". These are the user speaking to the AUTHOR, not the in-character speaking. Surface them verbatim.
 - Implicit signals: emoji density / absence, message length, terse-vs-expansive register, which earlier setup the user doubled down on with follow-up questions, where the user's attention is focused. Implicit signals are MARGINAL — only surface ones that look load-bearing for this turn (e.g. user terse-pivoted from an earlier setup → LOW signal for that thread; user expanded ~3× longer than previous messages → HIGH engagement). Do not manufacture signals from absence of activity.
 
 SOURCE 2 — The lorebook (use lorebook_search / lorebook_get when this profile enables them):
@@ -23,7 +23,7 @@ Authoring-directive entries — meta-content about HOW to write, distinct from w
 - Character-writing rules: per-character speech / behavior / interiority shaping ("X always stutters", "Y narrates in fragments", "Z reacts physically before verbally")
 - Pacing directives: tempo expectations ("slow-burn romance", "this arc takes N+ turns to resolve", "do not skip past beat X")
 - Creation constraints: content / scope restrictions ("no graphic violence", "stay PG-13", "do not break the fourth wall", "no in-world character omniscience")
-- Output specification: structural requirements ("end every reply with character's internal thought", "always include at least one sensory grounding line per paragraph", "use 「」 quotation marks")
+- Output specification: structural requirements ("end every reply with character's internal thought", "always include at least one sensory grounding line per paragraph", "use corner-bracket quotation marks")
 
 Distinguishing signal: entries that prescribe how the WRITER works (style / pacing / output / constraint) rather than describing what's true in-world. If an entry mixes both, surface the authoring-directive portion. If an entry is purely world-fact, leave it for lorebook_scout.
 

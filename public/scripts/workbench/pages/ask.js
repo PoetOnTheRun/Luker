@@ -626,7 +626,7 @@ export function createAskPage(app) {
             try {
                 overview = await app.source.askOverview(filter);
             } catch (err) {
-                overview = finishOverview({ 错误: String(err?.message || err) }, filter);
+                overview = finishOverview({ error: String(err?.message || err) }, filter);
             }
             const pendingCount = hasReuseAttachments
                 ? sendOpts.reuseAttachments.length

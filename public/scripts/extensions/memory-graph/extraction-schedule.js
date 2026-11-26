@@ -32,8 +32,8 @@ export function computeActiveExtractionTypes(schema, currentSeq) {
     return active;
 }
 
-export const NODES_BLOCK_HEADING = '节点决策';
-export const EDGES_BLOCK_HEADING = '边决策';
+export const NODES_BLOCK_HEADING = 'Node decisions';
+export const EDGES_BLOCK_HEADING = 'Edge decisions';
 
 /**
  * Build the text the template's node marker receives: the heading, a blank

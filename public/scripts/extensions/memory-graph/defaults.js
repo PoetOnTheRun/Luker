@@ -32,8 +32,8 @@ export const SUPPORTED_WORLD_INFO_POSITIONS = Object.freeze([
     world_info_position.atDepth,
 ]);
 
-export const DEFAULT_EVENT_SUMMARY_COLUMN_HINT = 'A prose body covering event skeleton, key decisions, and causal chains, with the in-world time and place anchors at the top and three optional structured sections at the end (不可逆 / 未结 / 原文摘录, all default empty). See the event summary writing standard for the exact format and section gating.';
-export const DEFAULT_EVENT_EXTRACT_HINT = 'Critical plot events, turning points, commitments, betrayals, irreversible outcomes — written as a prose body with an in-world time and place anchor at the top, plus three optional sections at the end (不可逆 / 未结 / 原文摘录, default empty).';
+export const DEFAULT_EVENT_SUMMARY_COLUMN_HINT = 'A prose body covering event skeleton, key decisions, and causal chains, with the in-world time and place anchors at the top and three optional structured sections at the end (Irreversible / Open / Quotes, all default empty). See the event summary writing standard for the exact format and section gating.';
+export const DEFAULT_EVENT_EXTRACT_HINT = 'Critical plot events, turning points, commitments, betrayals, irreversible outcomes — written as a prose body with an in-world time and place anchor at the top, plus three optional sections at the end (Irreversible / Open / Quotes, default empty).';
 
 // Built-in node types shipped as the default schema.
 export const defaultNodeTypeSchema = [
@@ -78,8 +78,8 @@ export const defaultNodeTypeSchema = [
             traits: 'Long-term personality + appearance/style markers, observed across multiple batches. Avoid momentary tone/expression descriptors.',
             identity: 'Long-term identity/background facts (24h+ persistence). Do NOT record temporary roles.',
             goal: 'Long-term goal that drives the character across multiple scenes. Single-scene goals are events, not goals.',
-            inventory: 'Plot-critical items only (信物/钥匙/标志性武器/凭证/关键技术物品). No regular clothes/accessories or single-scene props.',
-            language_sample: 'STYLE DESCRIPTIONS ONLY — never quoted dialogue lines. e.g. "公关式精确措辞, 战斗时短促命令式".',
+            inventory: 'Plot-critical items only (tokens/keys/signature weapons/credentials/key technical items). No regular clothes/accessories or single-scene props.',
+            language_sample: 'STYLE DESCRIPTIONS ONLY — never quoted dialogue lines. e.g. "PR-style precise phrasing; terse imperative commands in combat".',
             addressing_user: 'Stable cross-scene addressing of the user. Single-scene tone shifts do not count.',
         },
         requiredColumns: ['title'],
@@ -111,7 +111,7 @@ export const defaultNodeTypeSchema = [
         columnHints: {
             title: 'Canonical location name only. Do not include aliases, English names, translations, or any parenthetical/bracketed clarification here.',
             aliases: 'Alternative location names, English names, translated names, short names, or colloquial references. Store them here instead of appending them to title.',
-            controller: 'Current long-term controller. May use "X(名义)/Y(实际)". Forbid temporary stand-in roles.',
+            controller: 'Current long-term controller. May use "X (nominal)/Y (de facto)". Forbid temporary stand-in roles.',
             danger: 'Long-term risk profile (e.g. permafrost planet). Not single-visit encounters.',
             resources: 'Long-term fixtures / features / geography. No event traces.',
             state: 'Long-term identity (≤50 chars). Single-visit traces forbidden.',
@@ -144,7 +144,7 @@ export const defaultNodeTypeSchema = [
         embeddingColumns: ['title', 'note'],
         columnHints: {
             title: 'Short noun-phrase name of the thread (≤10 chars). Forbid AI-coined adjective+noun labels.',
-            status: 'One of: active (推进中) / resolved (达成或彻底解决) / abandoned (永久放弃). Default active.',
+            status: 'One of: active (in progress) / resolved (achieved or fully settled) / abandoned (permanently given up). Default active.',
             note: '≤80 chars. Must cover: (a) core fact, (b) involved characters, (c) trigger conditions / current progress.',
         },
         requiredColumns: ['title', 'status', 'note'],

@@ -63,12 +63,12 @@ export const DEFAULT_CARD_SYSTEM_PROMPT = [
 
 export function buildWorldOnlyNote(books = []) {
     const bookList = Array.isArray(books) && books.length
-        ? books.map((b) => `「${b}」`).join(listSeparator())
+        ? books.map((b) => `"${b}"`).join(listSeparator())
         : '(none)';
     return [
         '## This session edits world books only',
         `- Books you may edit: ${bookList}. Always pass book_name exactly as written here.`,
-        '- Character card fields are not editable here (the card tools are not offered). If the fix belongs on the card, say so and the user will switch to the 角色卡 workbench.',
+        '- Character card fields are not editable here (the card tools are not offered). If the fix belongs on the card, say so and the user will switch to the character card workbench.',
         '- Read before editing: lorebook_list / lorebook_query to find entries, lorebook_get for full text, then patch with cea_str_replace_lorebook_entry_field or cea_update_lorebook_entry. New entries need a uid not used in that book.',
     ].join('\n');
 }

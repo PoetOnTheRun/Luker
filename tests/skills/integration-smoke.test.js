@@ -82,7 +82,7 @@ describe('Skills integration smoke', () => {
         // skill body so a future drift in wording surfaces here rather than
         // silently passing.
         expect(res.body.content).toContain('Data-person prose');
-        expect(res.body.content).toContain('AI 自造标签');
+        expect(res.body.content).toContain('AI-invented labels');
     });
 
     test('roundtrip: pack global -> extract into character scope', async () => {

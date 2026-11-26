@@ -235,7 +235,7 @@ describe('workbench Ask model & source readers', () => {
             askSystemPrompt(),
             askUserMessage('为什么刚才报错了？', { 编排: { 启用: true, 模式: 'agenda' } }),
         ].join(' ').slice(0, 8192);
-        expect(attribute({ searchText: askRound1Search })).toEqual({ kind: 'workbench', label: '工作台', guessed: true });
+        expect(attribute({ searchText: askRound1Search })).toEqual({ kind: 'workbench', label: 'Workbench', guessed: true });
 
         const askMultiRoundSearch = [
             'openai',
@@ -244,44 +244,44 @@ describe('workbench Ask model & source readers', () => {
             askUserMessage('帮我查一下编排和联网搜索', {}),
             '{"tool":"wb_read_luker_env","search_tools":{"enabled":true},"luker_orch":true,"sd_read_run":"x","memory recall planner":"y"}',
         ].join(' ').slice(0, 8192);
-        expect(attribute({ searchText: askMultiRoundSearch })).toEqual({ kind: 'workbench', label: '工作台', guessed: true });
+        expect(attribute({ searchText: askMultiRoundSearch })).toEqual({ kind: 'workbench', label: 'Workbench', guessed: true });
 
         expect(attribute({
             searchText: '你是「工作台」插件的只读助手「问问」。orchestrator search_tools',
-        })).toEqual({ kind: 'workbench', label: '工作台', guessed: true });
+        })).toEqual({ kind: 'workbench', label: 'Workbench', guessed: true });
 
         expect(attribute({
             searchText: 'openai gpt-4o 这是连接测试。调用 wb_ok 工具一次，不要输出别的。 测试连接',
-        })).toEqual({ kind: 'workbench', label: '工作台', guessed: true });
+        })).toEqual({ kind: 'workbench', label: 'Workbench', guessed: true });
 
         // Normal domain and AI-iteration requests remain unaffected
         expect(attribute({ searchText: 'You are a memory recall planner' }).kind).toBe('memory');
-        expect(attribute({ searchText: 'call mg_config_set_fields to tune extraction' }).label).toBe('AI 迭代 · 记忆图配置');
-        expect(attribute({ searchText: 'call mg_graph_edit_node to fix character state' }).label).toBe('AI 迭代 · 记忆图内容');
+        expect(attribute({ searchText: 'call mg_config_set_fields to tune extraction' }).label).toBe('AI iteration · memory graph config');
+        expect(attribute({ searchText: 'call mg_graph_edit_node to fix character state' }).label).toBe('AI iteration · memory graph content');
         expect(attribute({ searchText: 'You are the agenda_planner for luker_orch' }).kind).toBe('orch');
         expect(attribute({ searchText: 'luker_search_agent using search_tools' }).kind).toBe('search');
         expect(attribute({ searchText: 'Call add_image_prompt and explore_characters for visualInspection' })).toEqual({
             kind: 'image',
-            label: 'AI 插图 / 画室',
+            label: 'AI illustration / studio',
             guessed: true,
         });
         expect(attribute({ searchText: 'Call sd_read_run and sd_update_preset for illustration_prompt' })).toEqual({
             kind: 'iterate',
-            label: 'AI 迭代 · 图像生成',
+            label: 'AI iteration · image generation',
             guessed: true,
         });
         expect(attribute({
             searchText: '## This session edits world books only. Use cea_read_world_entry to inspect.',
         })).toEqual({
             kind: 'iterate',
-            label: 'AI 迭代 · 世界书',
+            label: 'AI iteration · world book',
             guessed: true,
         });
         expect(attribute({
             searchText: 'Use cea_read_card_field as Character Editor Assistant',
         })).toEqual({
             kind: 'iterate',
-            label: 'AI 迭代 · 角色卡',
+            label: 'AI iteration · character card',
             guessed: true,
         });
         expect(attribute({
@@ -1190,7 +1190,7 @@ describe('workbench Ask model & source readers', () => {
             sources: { content: false, plugins: true, inspector: false, frontLogs: false },
             redactText: true,
         });
-        expect(overview.环境.联网搜索).toBe('开');
+        expect(overview.environment.webSearch).toBe('on');
 
         const fullReaders = askReaders({ redactText: true });
 
@@ -1732,7 +1732,7 @@ describe('workbench Ask model & source readers', () => {
                 redactText: false,
             });
             expect(getScriptsSpy).toHaveBeenCalledWith({ allowedOnly: true });
-            expect(overviewEnabled.正则).toBe('启用 1 条');
+            expect(overviewEnabled.regex).toBe('1 enabled');
 
             let currentSnap = await loadSnapshot();
             expect(currentSnap.variables).toEqual({ count: 2, opFloors: 0 });
@@ -1774,7 +1774,7 @@ describe('workbench Ask model & source readers', () => {
                 sources: { content: true, plugins: false, inspector: false, frontLogs: false },
                 redactText: false,
             });
-            expect(overviewDisabled.正则).toBe('扩展已关闭');
+            expect(overviewDisabled.regex).toBe('extension disabled');
             expect(getScriptsSpy).not.toHaveBeenCalled();
 
             currentSnap = await loadSnapshot();

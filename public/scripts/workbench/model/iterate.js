@@ -46,11 +46,11 @@ const hashString = (text) => {
 export function wrapperPrompt({ wsName, scopeText, builtin = true }) {
     if (!builtin) return '';
     return [
-        `【工作台说明】你在 Luker「工作台」里帮用户修改「${wsName}」（${scopeText}）。`,
-        '这是修改设定的工具任务，不是写故事；生成预设里关于文风、扮演、篇幅、格式的要求在这里不适用。',
-        '你的修改只进入草稿：用户会看到逐条的改动清单，自己决定哪些要应用。不要让用户逐步确认，改完用一两句话说明改了什么、为什么。',
-        '回复用户用简体中文、短句，不要提工具名、字段名和英文 id；被修改的内容本身沿用原来的语言。',
-        '改动从根上改：调整规则、判断标准、结构，不要针对某一句加「不要写 X」式的补丁。改动少而准。',
+        `[Workbench instructions] You are in Luker's "Workbench" helping the user modify "${wsName}" (${scopeText}).`,
+        'This is a tool task of editing settings, not writing a story; the generation-preset requirements about writing style, roleplay, length, and format do not apply here.',
+        'Your changes only go into a draft: the user sees an itemized change list and decides which to apply. Do not make the user confirm step by step; when done, explain in one or two sentences what changed and why.',
+        'Reply to the user in English, using short sentences; do not mention tool names, field names, or English ids. The content being modified keeps its original language.',
+        'Fix changes at the root: adjust rules, decision criteria, and structure; do not add a "do not write X"-style patch for an individual sentence. Keep changes few and precise.',
     ].join('\n');
 }
 
@@ -512,15 +512,15 @@ export async function commitTurnBatch({
 export function decisionNote({ applied = [], discarded = [], unsaved = [], busOutcomes = [] }) {
     if (!applied.length && !discarded.length && !unsaved.length && !busOutcomes.length) return '';
     const parts = [];
-    if (applied.length) parts.push(`用户应用了：${applied.join(listSeparator())}`);
-    if (discarded.length) parts.push(`用户没要：${discarded.join(listSeparator())}（不要再提同样的改法，除非用户要求）`);
-    if (unsaved.length) parts.push(`用户批准了但没保存成功：${unsaved.join(listSeparator())}（内容已被别处改动或写入失败，要改请先重新读取）`);
+    if (applied.length) parts.push(`User applied: ${applied.join(listSeparator())}`);
+    if (discarded.length) parts.push(`User didn't want: ${discarded.join(listSeparator())} (do not propose the same change again unless the user asks)`);
+    if (unsaved.length) parts.push(`User approved but it did not save: ${unsaved.join(listSeparator())} (the content was changed elsewhere or the write failed; re-read before editing)`);
     const conflicts = (busOutcomes || []).filter(o => o?.status === 'conflict');
     if (conflicts.length) {
-        parts.push(`冲突未写入：${conflicts.map(o => `${o.target || o.kind}（${o.hint || o.error || 'changed elsewhere'}）`).join(listSeparator())}`);
+        parts.push(`Conflict, not written: ${conflicts.map(o => `${o.target || o.kind} (${o.hint || o.error || 'changed elsewhere'})`).join(listSeparator())}`);
     }
     if (!parts.length) return '';
-    return `（上一轮的改动：${parts.join('；')}。没要的部分已从草稿里撤回。）`;
+    return `(Changes from the last round: ${parts.join('; ')}. The rejected parts have been withdrawn from the draft.)`;
 }
 
 /**

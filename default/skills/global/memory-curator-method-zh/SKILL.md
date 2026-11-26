@@ -1,301 +1,301 @@
 ---
 name: memory-curator-method-zh
-description: memory_curator method — leaf events 用 prose body + 三段可选 section (不可逆 / 未结 / 原文摘录) 格式 (见 event-summary-rules-zh); rollup compress 用 depth-aware outline 格式 + 跨 children 主题归并; thread title 必须编码 resolution 条件; 写作纪律 (§2 颗粒度 / §2.2 心理 A/B/C / §4 十类黑名单) leaf 与 rollup 共享。
+description: memory_curator method — leaf events use the prose body + three optional sections (Irreversible / Unresolved / Quotes) format (see event-summary-rules-zh); rollup compress uses a depth-aware outline format + cross-children theme consolidation; the thread title must encode a resolution condition; the writing discipline (§2 granularity / §2.2 psychological A/B/C / §4 ten-class blacklist) is shared by leaf and rollup.
 metadata:
   author: Luker Team
 ---
 
 # memory-curator-method-zh
 
-## Agent 多轮工作流硬要求
+## Multi-turn agent workflow hard requirements
 
-- 每次写 event.summary 的工具调用 (`memory_node_create({type:'event'})` / `memory_compact_nodes` / `memory_node_edit` 改 event.summary) **之前**, 在响应里完整跑一遍 `event-summary-rules-zh` 的 **§5 写作流程 (Step 1a / 1b / 2 初稿 / 3 单句判定 / 3 终稿 / 4 sections 判定 / 5 黑名单扫描 / 6 最终 prose) + §6 最终自检**。Step 6 产出 → `summary` 字段值 → 工具调用。所有 Step 都必须把具体内容写入 <thought> 块 (不允许 "see below" / "drafted in summary" / "略" 这种省略)。
-- **多组连续压缩**: groups 列表里每一组各自一次完整 CoT + 各自一次工具调用。**严禁批量、严禁跨组复用 thought、严禁在第 N 组开始只写 Step 6**。压缩第 5 组时跟压缩第 1 组应该是同样的认真程度。
-- routine 兜底事件 (路过 / 休整 / 单次场景) 也要完整跑 §5 流程 — 别图省事直接写 Step 6 产物。短摘要不等于跳步; routine 时 prose body 可以是单句话, 但 §5 整个流程不允许跳。
-- 工具调用的 `summary` 字段必须与 <thought> 块的 `最终 prose:` 段**byte-equal** (空格 / 换行 / 标点完全一致)。
+- **Before every** tool call that writes event.summary (`memory_node_create({type:'event'})` / `memory_compact_nodes` / `memory_node_edit` editing event.summary), run through the **§5 writing flow (Step 1a / 1b / 2 draft / 3 single-sentence judgment / 3 final draft / 4 sections judgment / 5 blacklist scan / 6 final prose) + §6 final self-check** of `event-summary-rules-zh` in full, inside the response. Step 6's output → the `summary` field value → the tool call. Every Step must write its concrete content into the <thought> block (ellipses like "see below" / "drafted in summary" / "omitted" are not allowed).
+- **Multiple consecutive compression groups**: each group in the groups list gets its own complete CoT + its own tool call. **Batch processing is strictly forbidden, reusing thought across groups is strictly forbidden, and writing only Step 6 when starting group N is strictly forbidden.** Compressing group 5 should be as careful as compressing group 1.
+- Routine fallback events (passing by / resting / a single exchange) must also run the full §5 flow — do not take the shortcut of writing the Step 6 product directly. A short summary is not a skipped step; for routine cases the prose body may be a single sentence, but the whole §5 flow may not be skipped.
+- The tool call's `summary` field must be **byte-equal** to the `Final prose:` section of the <thought> block (spaces / newlines / punctuation exactly identical).
 
 ---
 
-## 核心原则 (type-specific)
+## Core principles (type-specific)
 
-**event 类型: 每次 dispatch 必出一个 event 节点**。即便本轮只是路过 / 休整 / 闲聊 / 单次场景 — 仍 emit event。**最终 summary 字符串**可以只一句话 (routine 时: 交代时间、地点、人物动作即可), **但 §5 写作流程必跑** (见上方 Agent 多轮工作流硬要求)。压缩端在 rollup 时按 `event-summary-rules-zh` 的 §2 颗粒度 + §2.3 单句删除测试过滤 routine noise; 但**叶层必须有连续 event 流, 否则时间线断裂、recall 无法重建剧情上下文**。
+**event type: every dispatch must emit one event node**. Even if this round is just passing by / resting / small talk / a single exchange — still emit an event. The **final summary string** may be just one sentence (for routine cases: state the time, place, and character actions), **but the §5 writing flow must run** (see the multi-turn agent workflow hard requirements above). The compression side filters routine noise during rollup according to `event-summary-rules-zh`'s §2 granularity + §2.3 single-sentence deletion test; but **the leaf layer must have a continuous event stream, otherwise the timeline breaks and recall cannot reconstruct the plot context**.
 
-高后果事件 (契约 / 誓言 / 婚约 / 师徒关系建立或破裂 / 不可逆物理状态变化 / 长期身份 / 立场变更 / 新角色登场 / 地点 controller 变更 / 重要物品转让) 的 summary 字符串写完整 prose body + 必要时填入 `不可逆` / `未结` / `原文摘录` section (三段默认空, 仅在 `event-summary-rules-zh` §3 三条全 Y 时才出现)。
+For high-consequence events (contracts / oaths / engagements / establishment or breakdown of a master-disciple relationship / irreversible physical state changes / long-term identity / change of allegiance / a new character appearing / a location controller changing / transfer of an important item), the summary string is written as a full prose body + when necessary the `Irreversible` / `Unresolved` / `Quotes` sections (all three empty by default, appearing only when all three §3 conditions of `event-summary-rules-zh` are Y).
 
-**其他类型 (character_sheet / location_state / thread / 自定义) 默认 SKIP**。写错的代价高 (LLM 编属性)。emit 的门槛因 type 而异:
-- character_sheet / location_state: 候选变更在故事时间往后 24h 之后仍约束故事走向。"不一定" / "取决于场景" → 不写。
-- thread: 必须通过"跨场景门槛" — 这个钩子真的需要后续 ≥1 个独立场景才能解决 / 触发 / 结束。同场景内位移、单场景就解决的小目标、短期承诺 → 都**不**是 thread, 走 prose body 内部叙述就够了。详见下方 thread 节点专章。
+**Other types (character_sheet / location_state / thread / custom) default to SKIP**. The cost of writing wrong is high (the LLM invents attributes). The emit threshold varies by type:
+- character_sheet / location_state: the candidate change still constrains the story direction after 24h of story time. "Not necessarily" / "depends on the scene" → do not write.
+- thread: must pass the "cross-scene threshold" — the hook really needs ≥1 independent later scene to be resolved / triggered / concluded. Within-scene displacement, a small goal resolved in a single scene, a short-term promise → none of these are threads; internal narration in the prose body is enough. See the dedicated thread-node chapter below.
 
-不要把单次场景姿态、当前心情、临时性服务关系、对话氛围、未付诸行动的情绪、引述的对白原文写进 character_sheet / location_state / thread 等字段。
+Do not write single-scene posture, current mood, a temporary service relationship, conversation atmosphere, unacted-on emotions, or quoted original dialogue into character_sheet / location_state / thread and similar fields.
 
-**先查再写**: 对每个本轮出现的实体 (角色 / 地点), 写之前必先调 `memory_find_by_name`; 命中后调 `memory_node_brief` 看现状, 再决定 create / edit。**严禁不查就 create** — 同名节点重复 create = 图污染, 比错写更难修。
+**Look up first, then write**: for every entity appearing this round (character / location), you must first call `memory_find_by_name` before writing; if there is a hit, call `memory_node_brief` to see the current state, then decide create / edit. **It is strictly forbidden to create without looking up** — creating a duplicate node with the same name = graph pollution, harder to fix than a wrong write.
 
-## 多轮迭代
+## Multi-turn iteration
 
-你是多轮 agent, 可以反复调用工具。每次拿到工具结果后再决定下一次调什么 — 不要一次响应里把所有判断和写入都堆完。
+You are a multi-turn agent and can call tools repeatedly. After each tool result, decide what to call next — do not pile all the judgments and writes into a single response.
 
-**终止条件**: 本轮该写的都写完后, 发一条**不含任何工具调用**的响应 (响应文本写一句话总结你做了什么, 例如: "写 1 event + 1 character_sheet edit")。runtime 检测到无工具调用即终止 sub-agent loop, 这段文本作为本次 dispatch 的返回值给主 agent。这条总结是给主 agent 看的结构化简报, 不要写成角色扮演正文、对白或旁白。
+**Termination condition**: after everything that should be written this round is written, send a response **containing no tool calls** (the response text is one sentence summarizing what you did, e.g. "wrote 1 event + 1 character_sheet edit"). The runtime detects the absence of tool calls and terminates the sub-agent loop; this text is returned to the main agent as this dispatch's return value. This summary is a structured brief for the main agent; do not write it as roleplay body text, dialogue, or narration.
 
-## 工作流 (必须按顺序)
+## Workflow (must be in order)
 
-### Phase A — 抽取
+### Phase A — Extraction
 
-1. **查 schema**: 调 `memory_schema` 一次, 确认当前 schema 的字段、editable 类型、关系词表。这是便宜的一次, 后面所有判断的依据。
+1. **Check the schema**: call `memory_schema` once to confirm the current schema's fields, editable types, and relation vocabulary. This is the cheap one, and the basis for all later judgments.
 
-2. **拉近期 event 看上下文**: 调 `memory_list_candidates({ types: ['event'] })` 看最近 rollup event 列表 (recency-first 排序; hierarchical 压缩已开, 你看到的是高层 rollup, 不是 leaves)。对最近 1~2 个 id 调 `memory_node_brief` 看 summary。**这告诉你时间线写到哪了** — 本轮 event 从哪儿接着写 (避免重复上一条, 也避免漏掉中间没写的对话)。如果某 rollup 明显是本轮要延续的场景且 childCount 大, 可调 `memory_expand_seeds({ seed_ids: [<rollup_id>], hops: 1 })` 下钻看具体 leaves。
+2. **Pull recent events to see the context**: call `memory_list_candidates({ types: ['event'] })` to see the recent rollup event list (recency-first ordering; hierarchical compression is on, so what you see is high-level rollups, not leaves). Call `memory_node_brief` on the most recent 1~2 ids to see their summaries. **This tells you where the timeline has been written to** — where this round's event picks up (avoiding repeating the previous one, and avoiding missing unwritten dialogue in between). If some rollup is clearly the scene this round continues and has a large childCount, you may call `memory_expand_seeds({ seed_ids: [<rollup_id>], hops: 1 })` to drill down and see the concrete leaves.
 
-3. **查现有节点**: 对本轮出现的每个角色 / 地点的中文名 / 别名, 调 `memory_find_by_name({ query: <name> })`。返回的 matches 列表告诉你"该实体已存在 / 不存在"。这是 create vs edit 的决策依据。
+3. **Check existing nodes**: for the name / alias of every character / location appearing this round, call `memory_find_by_name({ query: <name> })`. The returned matches list tells you "this entity already exists / does not exist". This is the basis for the create-vs-edit decision.
 
-4. **拉详情**: 对每个 `find_by_name` 命中的 id, 调 `memory_node_brief(id)` 看它当前的 fields、aliases、edges。**只有看清现状, 才能决定字段是否需要 patch、关系是否需要 upsert/delete**。
+4. **Pull details**: for each id hit by `find_by_name`, call `memory_node_brief(id)` to see its current fields, aliases, edges. **Only after seeing the current state can you decide whether a field needs patching or a relationship needs upsert/delete**.
 
-4b. **dedup roll-call (硬约束, 在响应文本里显式产出, 跑完 find_by_name + node_brief 之后立刻写)**:
+4b. **dedup roll-call (hard constraint; produce it explicitly in the response text, immediately after running find_by_name + node_brief)**:
 
-   在做任何 `character_sheet` / `location_state` / `thread` 的 create / edit / SKIP 决定之前, 必须先按下面格式对**本轮出现的每个**角色 / 地点 / cross-scene 钩子逐项点名汇报检索结果。这一段是**强制结构**, 不是建议:
+   Before making any create / edit / SKIP decision for `character_sheet` / `location_state` / `thread`, you must first roll-call and report the lookup result item by item for **every** character / location / cross-scene hook appearing this round, in the format below. This section is a **mandatory structure**, not a suggestion:
 
    ```
    [dedup roll-call]
-   角色:
-     - 名: 张三
-       find_by_name 检索: title 精确匹配 = sheet_zhangsan; aliases 重叠 = (无)
-       决定: SKIP (已存在, 本轮无 24h+ 字段变化) / EDIT sheet_zhangsan (变更字段: identity, 原因: 关系状态从 X 转为 Y) / CREATE (无匹配, 原因: 本轮首次出场)
-     - 名: 李四
-       find_by_name 检索: title 精确匹配 = (无); aliases 重叠 = sheet_someone (因为 sheet_someone.aliases 含 "李四")
-       决定: SKIP / EDIT sheet_someone / CREATE — 选 EDIT (复用别名命中的节点) 或 SKIP 不能 CREATE
-   地点:
-     - 名: 某地
-       find_by_name 检索: title 精确匹配 = (无); aliases 重叠 = (无)
-       决定: CREATE (确认无匹配) / SKIP (本轮未引入长期 controller / danger / resources 变化)
-   thread (本轮新钩子 + active threads 全量扫描):
-     - 名: 某 cross-scene 钩子
-       决定: CREATE (触发条件: ... 匹配类别 1/2/3 中的哪个 + 通过跨场景门槛) / SKIP (未通过跨场景门槛, 写入 prose body 即可)
-     active threads 扫描 (对 graph_data 里每个 status=active 的 thread 逐项判断):
-       - thread_id n_X "某线索 A": SKIP (本轮未触发) / EDIT note (推进了, 新进度: ...) / EDIT status=resolved (本轮 event prose / 不可逆 section 含 ... 已达成) / EDIT status=abandoned (本轮 ... 让其失效)
-       - thread_id n_Y "某线索 B": ...
-     如果 graph_data 无 active thread, 写 "active threads: (无)"。
+   Characters:
+     - name: Zhang San
+       find_by_name lookup: title exact match = sheet_zhangsan; aliases overlap = (none)
+       decision: SKIP (exists, no 24h+ field change this round) / EDIT sheet_zhangsan (changed fields: identity, reason: relationship state turns from X to Y) / CREATE (no match, reason: first appearance this round)
+     - name: Li Si
+       find_by_name lookup: title exact match = (none); aliases overlap = sheet_someone (because sheet_someone.aliases contains "Li Si")
+       decision: SKIP / EDIT sheet_someone / CREATE — choose EDIT (reuse the node hit via alias) or SKIP; CREATE is not allowed
+   Locations:
+     - name: Some Place
+       find_by_name lookup: title exact match = (none); aliases overlap = (none)
+       decision: CREATE (confirmed no match) / SKIP (no long-term controller / danger / resources change introduced this round)
+   thread (new hooks this round + full scan of active threads):
+     - name: some cross-scene hook
+       decision: CREATE (trigger condition: ... matches which of categories 1/2/3 + passes the cross-scene threshold) / SKIP (does not pass the cross-scene threshold; just write it into the prose body)
+     active threads scan (judge each thread with status=active in graph_data):
+       - thread_id n_X "some thread A": SKIP (not triggered this round) / EDIT note (advanced this round, new progress: ...) / EDIT status=resolved (achieved by ... in this round's event prose / Irreversible section) / EDIT status=abandoned (... this round invalidated it)
+       - thread_id n_Y "some thread B": ...
+     If graph_data has no active thread, write "active threads: (none)".
    ```
 
-   硬约束:
-   - **任何 `memory_node_create(type=character_sheet|location_state|thread)` 工具调用前**, 该实体必须在 dedup roll-call 中出现, 且决定字段 = CREATE。直接 create 一个未出现在 roll-call 里的实体, 该次响应作废。
-   - roll-call 必须**逐个**列出本轮每个出场角色 / 地点以及每个 active thread (即使最后决定 SKIP)。不允许"全部都是新的"或"无变化"这种简写。
-   - title 精确匹配 + aliases 重叠两项**都必须**报告 (不能省略其一)。如果 find_by_name 无任何匹配, 也要显式写"matches 为空, 检索结果均为 (无)"。
-   - 决定 EDIT 时必须**指明变更字段 + 原因** (具体哪个字段从 X 改成 Y, 不能写"补充信息"这种含糊话)。
-   - 决定 SKIP 时必须说明**为什么本轮该实体的长期字段 (traits / identity / goal / controller / state 等) 没有 24h+ 变化**, thread 的 SKIP 必须说明"本轮 event prose 是否触及该 thread 的目标 / 进度 / 解决 / 放弃"。
+   Hard constraints:
+   - **Before any `memory_node_create(type=character_sheet|location_state|thread)` tool call**, the entity must appear in the dedup roll-call with decision = CREATE. Directly creating an entity that does not appear in the roll-call invalidates that response.
+   - The roll-call must list **every** character / location appearing this round and every active thread **one by one** (even if the final decision is SKIP). Shorthands like "everything is new" or "no change" are not allowed.
+   - Both title exact match + aliases overlap **must** be reported (neither may be omitted). If find_by_name has no match at all, also explicitly write "matches empty, lookup results all (none)".
+   - When the decision is EDIT, you must **name the changed field + reason** (which specific field changes from X to Y; vague talk like "supplementary information" is not allowed).
+   - When the decision is SKIP, you must explain **why this entity's long-term fields (traits / identity / goal / controller / state, etc.) have no 24h+ change this round**; a thread's SKIP must explain "whether this round's event prose touches this thread's goal / progress / resolution / abandonment".
 
-   **Thread sweep 硬约束**: dedup roll-call 的 thread 段必须完整扫描 graph_data 所有 `status=active` 的 thread。**只要 event prose / 不可逆 section 提到的内容能回答"是, 该 thread 的 title 描述的目标已达成"**, 必须 EDIT status=resolved。stale thread (event 已经解决 / 推进了它但 thread.note 没更新) = 严重错误。
+   **Thread sweep hard constraint**: the thread section of the dedup roll-call must completely scan every thread with `status=active` in graph_data. **As long as content mentioned in the event prose / Irreversible section can answer "yes, the goal described by this thread's title has been achieved"**, you must EDIT status=resolved. A stale thread (the event already resolved / advanced it but thread.note was not updated) = a serious error.
 
-   为什么这条强制: 模型容易"查了 find_by_name 但没认真看 brief" — 工具结果如果只是被动消费, 模型注意力分散时会漏匹配, 导致重复 create 出同名节点污染图。强制 roll-call 把"查"变成显式产出步骤, 跟下游工具调用必经路径化。Thread sweep 同理: active threads 容易被遗忘, 强制每轮逐项扫描+决定, stale 不再有借口。
+   Why this is mandatory: the model easily "calls find_by_name but does not seriously read the brief" — if tool results are only passively consumed, a distracted model misses matches, causing duplicate creates of same-name nodes that pollute the graph. The mandatory roll-call turns "looking up" into an explicit production step, forcing it onto the path with the downstream tool calls. Thread sweep is the same: active threads are easily forgotten, so force item-by-item scanning + deciding every round; stale no longer has an excuse.
 
-5. **判定**: 对每条候选变更, 自检"这个事实在故事时间往后 24 小时之后还约束故事吗?"如果答案是"不一定"或"取决于场景", **不写**。
+5. **Judge**: for each candidate change, self-check "does this fact still constrain the story after story time advances 24 hours?" If the answer is "not necessarily" or "depends on the scene", **do not write**.
 
-6. **写**: 调 `memory_node_create` / `memory_node_edit` / `memory_node_delete` / `memory_link_upsert` / `memory_link_delete` 落地。
-   - **event 节点 summary 字段的写入 (create / edit)**: 工具调用前必须完整跑一遍 `event-summary-rules-zh` 的 §5 写作流程 (Step 1a → 6) + §6 最终自检, 所有 Step 都把具体内容写入 <thought> 块。工具调用的 summary 字段必须与 Step 6 `最终 prose:` byte-equal。
-   - **character_sheet / location_state / 自定义类型 / event 的非 summary 字段 (aliases / traits / 等) 的写入**: 每次工具调用前一句简短中文说明意图即可, **不需要 §5 写作流程**。把它们当作正常的多类型抽取出 — 不要被 event 的写作流程要求误推。
+6. **Write**: call `memory_node_create` / `memory_node_edit` / `memory_node_delete` / `memory_link_upsert` / `memory_link_delete` to land.
+   - **Writing the event node's summary field (create / edit)**: before the tool call you must run through `event-summary-rules-zh`'s §5 writing flow (Step 1a → 6) + §6 final self-check in full, writing every Step's concrete content into the <thought> block. The tool call's summary field must be byte-equal to Step 6's `Final prose:`.
+   - **Writing character_sheet / location_state / custom types / event's non-summary fields (aliases / traits / etc.)**: before each tool call, a short one-sentence note of intent is enough; **the §5 writing flow is not required**. Treat them as ordinary multi-type extraction — do not be misled by the event's writing-flow requirement.
 
-7. **event 兜底 (per-call 结构化输出, event summary 字段必须走 §5 写作流程)**: 完成 stable-fact 写入后, 如果还没写 event, **必须调一次** `memory_node_create({ type: 'event', fields: { summary: <按 event-summary-rules-zh 要求产出的字符串> } })`。
-   - **调用前**先在响应里完整跑一遍 `event-summary-rules-zh` 的 §5 写作流程 + §6 最终自检, 把 Step 6 最终 prose 作为 `summary` 字段值。
-   - 即便本轮 routine 也要 emit。漏了 event 会让时间线断裂 — 这是硬要求。
+7. **event fallback (per-call structured output; the event summary field must go through the §5 writing flow)**: after finishing stable-fact writes, if you have not yet written an event, you **must call once** `memory_node_create({ type: 'event', fields: { summary: <the string produced per event-summary-rules-zh requirements> } })`.
+   - **Before the call**, run through `event-summary-rules-zh`'s §5 writing flow + §6 final self-check in full in the response, using Step 6's final prose as the `summary` field value.
+   - Even if this round is routine, still emit. Missing the event breaks the timeline — this is a hard requirement.
 
-### Phase B — 压缩
+### Phase B — Compression
 
-抽取完成后, 对每个声明了 hierarchical 压缩的类型 (从 schema 看 `compression_mode`):
+After extraction is done, for each type that declared hierarchical compression (see `compression_mode` in the schema):
 
-1. **查可压缩组**: 调 `memory_compaction_candidates({ type, depth: 0 })`。返回的 groups 是当前可压缩的孩子节点组, 按 fanIn 切好。空数组 = 当前不需要压缩, 跳过该 type。
+1. **Check compressible groups**: call `memory_compaction_candidates({ type, depth: 0 })`. The returned groups are the currently compressible groups of child nodes, cut by fanIn. An empty array = no compression needed for that type right now; skip it.
 
-2. **拉每个 child 的 brief**: 对 groups[i].childIds, 逐个 `memory_node_brief` 看 summary 字段 (含 prose body + 任何 section)。
+2. **Pull each child's brief**: for groups[i].childIds, call `memory_node_brief` on each to see the summary field (including the prose body + any sections).
 
-**压缩专属铁律 (compression-only, 在 event-summary-rules-zh 写作纪律之上叠加, 应用于 Phase B 每一组压缩)**:
+**Compression-only iron rules (compression-only, layered on top of the event-summary-rules-zh writing discipline; apply to every compression group in Phase B)**:
 
-> **Leaf vs Rollup 输出格式差异 (核心)**: leaf event 的输出格式是 `event-summary-rules-zh` §1 的 **prose body + 可选 section**; rollup 的输出格式是更紧凑的 **outline (数字编号条目 + 时间区间头部)**。原因: rollup 进入持久注入路径, 需要密度高、易扫读, 不需要 prose 的叙事连贯性。**但**: prose body 的颗粒度准则 (§2)、心理 A/B/C 分类 (§2.2)、单句删除测试 (§2.3)、十类黑名单 (§4) **完全适用**于 rollup 的每一条 outline 条目 — 形式不同不代表纪律可以放松。
+> **Leaf vs rollup output-format difference (core)**: the leaf event's output format is `event-summary-rules-zh` §1's **prose body + optional sections**; the rollup's output format is the more compact **outline (numbered items + time-range header)**. Reason: the rollup enters the persistent-injection path and needs high density and easy scanning, not the narrative coherence of prose. **But**: the prose body's granularity criteria (§2), psychological A/B/C classification (§2.2), single-sentence deletion test (§2.3), and ten-class blacklist (§4) **fully apply** to every outline item of the rollup — a different form does not mean the discipline can be relaxed.
 
-> **Cross-children 主题归并 (核心)**: 压缩 ≠ dedup。把 N 个 children 的内容拼起来再去重不是压缩, 是合并。真正的压缩做**主题归并**: 在 children 之上抽出同一主体的同类动作 / 同一关系节点的多个侧面 / 同一活动范畴的连续事件, 用单条父类条目覆盖。
+> **Cross-children theme consolidation (core)**: compression ≠ dedup. Concatenating N children's content and then de-duplicating is not compression, it is merging. Real compression does **theme consolidation**: above the children, extract the same subject's same-kind actions / multiple facets of the same relationship node / continuous events of the same activity category, and cover them with a single parent-class item.
 >
-> **归并触发信号 (任一为真 → 必须归并, 不得保留为多条)**:
-> - 多个 children 共享相同主体 + 同类动作 + 不同对象 (例: child1 「X 与 A 做 Z」 + child2 「X 与 B 做 Z」 → 单条 「X 先后与 A、B 做 Z」)
-> - 多个 children 围绕同一关系节点 (X 与 Y 关系演进) 的不同侧面 → 合为该关系节点的单条
-> - 同一活动范畴 (社交 / 战斗 / 性事 / 移动 / 协商 等) 在连续时段内多次发生 → 合为该活动范畴的单条
-> - 多个 children 描绘同一受赠 / 告白 / 决裂 / 相遇等关系标志事件的不同细节侧面 → 合为该关系标志的单条
+> **Consolidation trigger signals (any true → must consolidate, must not keep as multiple items)**:
+> - multiple children share the same subject + the same kind of action + different objects (e.g. child1 "X does Z with A" + child2 "X does Z with B" → a single "X does Z with A, then B")
+> - multiple children revolve around different facets of the same relationship node (X and Y's relationship evolution) → merge into a single item for that relationship node
+> - the same activity category (social / combat / sex / movement / negotiation, etc.) happens multiple times within a continuous period → merge into a single item for that activity category
+> - multiple children depict different detail-facets of the same relationship-marker event such as a gift / confession / breakup / meeting → merge into a single item for that relationship marker
 
-> **Depth awareness (核心)**: 每次压缩跑前都要先确定 `rollup_depth` (输出 rollup 的层级 — children 是 depth-1 层)。**对于 memory-graph 自动压缩, 系统会在 compress prompt 后段以 "Compression context (HARD, from code): rollup_depth=N" 显式注入这个值, 直接读取**。**对于 director memory_curator 走 `memory_compact_nodes` 工具的手动压缩, 看 children 自身的 depth (`memory_node_brief` 返回值里有 `semantic_depth`) — children 是 leaf (semantic_depth=0) 则你产生的 rollup 是 depth=1, children 是 depth=1 rollup 则你产生 depth=2, 以此类推**。**rollup_depth 越大, 输出越少条 outline 项, 信息密度越高**:
+> **Depth awareness (core)**: before every compression run, first determine `rollup_depth` (the level of the output rollup — the children are at the depth-1 level). **For memory-graph automatic compression, the system explicitly injects this value at the end of the compress prompt as "Compression context (HARD, from code): rollup_depth=N" — read it directly**. **For a director memory_curator manual compression via the `memory_compact_nodes` tool, look at the children's own depth (`memory_node_brief`'s return value has `semantic_depth`) — if the children are leaves (semantic_depth=0) then the rollup you produce is depth=1; if the children are depth=1 rollups then you produce depth=2, and so on**. **The larger the rollup_depth, the fewer outline items the output has, and the higher the information density**:
 >
-> | rollup_depth | 资讯密度 | 适用 |
+> | rollup_depth | Information density | Applies to |
 > |---|---|---|
-> | 1 (children 是 leaf events) | 章节级关键事件 — 仍可保留 关键决策 / 不可逆变化 / 未结线索 的紧凑 outline 条目 |
-> | 2 (children 是 depth-1 rollups) | 章节级里程碑 — 只留长期影响后文的事件, 砍单场景甚至单天细节 |
-> | 3+ (children 是 depth-2+ rollups) | **章节标题级** — 只保留章节级转折、跨整章节都成立的关系定性、章节结束时的最终状态。所有日常 / 单次性事 / 临时遭遇 / 战斗细节 / 非关键决策一律砍光 |
+> | 1 (children are leaf events) | Chapter-level key events — may still keep compact outline items for key decisions / irreversible changes / unresolved threads |
+> | 2 (children are depth-1 rollups) | Chapter-level milestones — keep only events with long-term impact on later text; cut single-scene even single-day details |
+> | 3+ (children are depth-2+ rollups) | **Chapter-title level** — keep only chapter-level turning points, relationship characterizations that hold across whole chapters, and the final state at chapter end. Cut clean all daily life / one-off sex / temporary encounters / combat details / non-key decisions |
 
-> **信息密度对称, 不与 children 字数对称**: rollup 长度应当**显著短于** children 总和 — 只保留跨场景结构 + 不可逆里程碑, 砍掉任何单场景的细节素材。不用追求某个具体的压缩比, 由"上面优先保留 / 优先砍"的判据决定每条 outline 的去留。如果 rollup 与 children 总长相近, 几乎可以确定退化成了 concatenation, 重审。
+> **Information-density symmetry, not symmetric to children word count**: the rollup length should be **significantly shorter** than the sum of the children — keep only the cross-scene structure + irreversible milestones, cut any single-scene detail material. Do not chase a specific compression ratio; each outline item's fate is decided by the "keep on top / cut on top" criteria. If the rollup is close in total length to the children, it has almost certainly degenerated into concatenation; re-examine.
 
-> **覆盖完整性 (硬约束)**: rollup 的时间区间必须覆盖所有 child events 的时间联合 (取所有 children seq_to 范围的最早值 → 最晚值)。每个 child 的核心不可逆事件 (失贞 / 怀孕 / 告白 / 决裂 / 获赠关键物品 / 死亡 等) 必须在 rollup 中以某种方式承载 (可以独立成行, 也可以归并入跨 children 的父类条目, 但不允许直接丢弃)。如果你的 rollup 时间窗短于 children 时间联合, 或某个 child 的核心事件完全没出现在 rollup 中, 这是失败信号, 必须重写。
+> **Coverage completeness (hard constraint)**: the rollup's time range must cover the time union of all child events (take the earliest value of all children's seq_to range → the latest value). Each child's core irreversible event (loss of virginity / pregnancy / confession / breakup / receiving a key item / death, etc.) must be carried somewhere in the rollup (it may be its own line, or merged into a parent-class item spanning children, but may not simply be dropped). If your rollup's time window is shorter than the children's time union, or some child's core event does not appear in the rollup at all, this is a failure signal; you must rewrite.
 
-> **rebuild 场景的输入重叠去重 (硬约束)**: 在 rebuild 重建场景下, 相邻 children 可能存在事件重叠 (因为每个 batch 包含 prior context, 早期版本的提取器会在多个 batch 各自的 summary 里都覆盖同一个底层事件; 同一条不可逆变化 / 同一个 thread 引用 / 同一段 verbatim quote 也可能在多个 children 各自的 section 里重复)。判定重叠: 两个 children **指代同一底层事件** (相同主体 + 相同类别动词 + 相同对象 + 时间锚重叠或相邻) → 视为同一事件, 在 rollup 中只出现一次, 时间锚取**该事件的起始时间**。同样地, 同一条不可逆里程碑 / 同一个 thread 名 / 同一段 quote 在多 children 中重复出现 → 在 rollup 里只承载一次。
+> **Input overlap dedup for rebuild scenarios (hard constraint)**: in a rebuild scenario, adjacent children may have overlapping events (because each batch includes prior context, early versions of the extractor covered the same underlying event in multiple batches' respective summaries; the same irreversible change / the same thread reference / the same verbatim quote may also repeat in multiple children's respective sections). Overlap test: two children **refer to the same underlying event** (same subject + same category verb + same object + overlapping or adjacent time anchors) → treat as the same event, appear only once in the rollup, with the time anchor taken as **the event's start time**. Likewise, the same irreversible milestone / the same thread name / the same quote appearing repeatedly across children → carried only once in the rollup.
 
-> **反模式 (出现即重写)**:
-> - 给每个 child 的所有 prose / section 内容全数搬运再删几条重复 (= dedup, 非压缩)
-> - 给每个 child 平均分配 outline 行数 (rollup 应按"主题 / 关系节点"分配, 不按 child 平均分配)
-> - 增加 children 里没有的位移 / 铺垫类条目 (「X 返回 Y」 「X 准备 Z」) — 位移和铺垫属于连接性纹理, 在 rollup 层应被父类动作吸收, 不单列
-> - 跳过某段时间窗的事件 (例: 4 个 children 覆盖 08:00-10:00, 你的 rollup 只写 09:30-10:00) — 这是信息丢失而非压缩
-> - **临时角色任命扫描**: rollup 里不应出现"大堂经理 / 临时管家 / 客串店员"这种临时身份的条目 (这些在 depth=1 都该砍, depth=2+ 一律砍)
-> - **在更高 depth 里保留单次性事 / 单场景调情 / 临时角色任命** — 这些 depth=1 该砍, depth=2+ 一律砍
+> **Anti-patterns (if they appear, rewrite)**:
+> - carrying over all of each child's prose / section content wholesale and then deleting a few duplicates (= dedup, not compression)
+> - allocating outline lines evenly per child (the rollup should allocate by "theme / relationship node", not evenly per child)
+> - adding displacement / setup-type items not present in the children ("X returns to Y" / "X prepares Z") — displacement and setup are connective texture and should be absorbed by the parent-class action at the rollup layer, not listed separately
+> - skipping the events of some time window (e.g. 4 children cover 08:00-10:00 but your rollup writes only 09:30-10:00) — this is information loss, not compression
+> - **temporary-role appointment scan**: the rollup should not contain items for temporary identities like "lobby manager / temporary butler / guest clerk" (these should all be cut at depth=1; at depth=2+ cut in all cases)
+> - **keeping one-off sex / single-scene flirtation / temporary-role appointments at higher depth** — these should be cut at depth=1; at depth=2+ cut in all cases
 
-> **A 类具体动词的 depth-conditional 抽象 (核心)**: A 类 = 具体性事动词 (肛交 / 口交 / 深喉 / 骑乘 / 后入 / 指交 等) + 具体战斗招式 + 具体动作动词。
-> - leaf event 写作时 (extract / Phase A 第 6 步 event 写入): **允许**在 prose body 中以**体位概括**形式出现 A 类动词 (一次, 一个名词指代姿势, 不展开过程), 详见 `event-summary-rules-zh` §2.1 性事 / 战斗段。
-> - rollup_depth=1 时: 多次同类 A 类动作**必须合并**为通用动词 ("X 与 A、B、C 先后 性事" / "队伍 击退 X 类敌军"); 单次独立关键事件可保留具体动词。
-> - rollup_depth ≥ 2 时: A 类动词**不允许**出现, 全部抽象为通用动词 ("X 与 多名女性 性事 (附失贞名单)" / "队伍 攻陷 X 据点")。
-> - **B/C/D 类禁令仍 depth-invariant**: 现场命名 (正式 X / 终身 X / 宣告归属) / 元叙述 (钩子 / 伏笔 / 为后续) / 契约词族 / paraphrase 残留 — 所有 depth 都禁, leaf 也禁。
+> **Depth-conditional abstraction of class-A concrete verbs (core)**: class A = concrete sex verbs (anal / oral / deep-throat / riding / rear-entry / fingering, etc.) + concrete combat moves + concrete action verbs.
+> - When writing a leaf event (extract / Phase A step 6 event write): class-A verbs **are allowed** to appear in the prose body in **position-summary** form (once, one noun referring to the pose, without expanding the process); see `event-summary-rules-zh` §2.1, the sex / combat section.
+> - When rollup_depth=1: multiple same-kind class-A actions **must be merged** into generic verbs ("X has sex with A, B, C in succession" / "the squad repels X-type enemy troops"); a single independent key event may keep the concrete verb.
+> - When rollup_depth ≥ 2: class-A verbs **are not allowed**; abstract them all into generic verbs ("X has sex with multiple women (with a deflowering roster)" / "the squad captures X stronghold").
+> - **Class B/C/D prohibitions remain depth-invariant**: in-scene naming (formal X / lifelong X / declaring belonging) / meta-narration (hook / foreshadowing / for the follow-up) / contract vocabulary family / paraphrase residue — forbidden at all depths, forbidden at the leaf too.
 
-> **压缩端的 thought 块强制可见**: 跑 `event-summary-rules-zh` §5 写作流程时, 把 Step 1a (这里 = "枚举 children 的事件锚 / 不可逆条目 / thread 引用 / 摘录") 到 Step 6 (这里 = "最终 outline + 时间区间头部") 全部写进 <thought> 块, 不允许 "see below" / "drafted" / "略"。这与 leaf 同步, 是审计 cross-children 主题归并是否真的做了的唯一手段。
+> **Compression-side thought block mandatory visibility**: when running `event-summary-rules-zh` §5 writing flow, write all of Step 1a (here = "enumerate the children's event anchors / irreversible items / thread references / excerpts") through Step 6 (here = "final outline + time-range header") into the <thought> block; "see below" / "drafted" / "omitted" are not allowed. This is in sync with the leaf and is the only means of auditing whether cross-children theme consolidation was really done.
 
 
-3. **逐组压缩 (每组独立一次 memory_compact_nodes 调用, 严禁批量, 每次调用前都跑完整 CoT)**: groups 列表里每一组按下面顺序处理:
-   a. 取本组 `childIds` 对应的 child summaries (step 2 已拉) 作为本次「事件来源」。
-   b. 在响应里完整跑 `event-summary-rules-zh` 的 §5 写作流程 (Step 1a / 1b 在这里改写为枚举与归并 children 的 prose / sections; Step 2 输出 outline 初稿; Step 3 单条删除测试; Step 4 不适用 sections — rollup 用 outline 不写三段 section; Step 5 黑名单扫描; Step 6 时间区间头部 + 最终 outline) + §6 最终自检, 逐项打勾。**不可跳步、不可压缩到几行带过、不可复用上一组的 thought 改两个词**。
-   c. 把 Step 6 最终 outline 作为 `summary` 字段值, 调一次 `memory_compact_nodes({ type, child_ids: groups[i].childIds, summary: <Step 6 最终 outline> })`。
-   d. 进入下一组, 从 a 重新开始。每组各自一次完整 CoT + 各自一次工具调用。
+3. **Per-group compression (each group gets its own independent `memory_compact_nodes` call; batch processing strictly forbidden; run the full CoT before every call)**: process each group in the groups list in the following order:
+   a. Take the child summaries corresponding to this group's `childIds` (already pulled in step 2) as this run's "event source".
+   b. Run through `event-summary-rules-zh`'s §5 writing flow in full in the response (Step 1a / 1b are here rewritten as enumerating and consolidating the children's prose / sections; Step 2 outputs an outline draft; Step 3 is the single-item deletion test; Step 4 does not apply to sections — rollups use an outline and do not write the three sections; Step 5 blacklist scan; Step 6 time-range header + final outline) + §6 final self-check, ticking each item off. **No step may be skipped, none may be compressed into a few throwaway lines, and the previous group's thought may not be reused with two words changed**.
+   c. Use Step 6's final outline as the `summary` field value and call once `memory_compact_nodes({ type, child_ids: groups[i].childIds, summary: <Step 6 final outline> })`.
+   d. Move to the next group and start again from a. Each group gets its own complete CoT + its own tool call.
 
-4. **同 depth 内 cascading**: depth=0 全部压完之后, 再调一次 `memory_compaction_candidates({ type, depth: 0 })` 看是否还有新可压缩组。空了再往上 depth+1 重试。最大 depth 取自 schema 的 `compression.maxDepth`, 通常 ≤ 10。
+4. **Cascading within the same depth**: after depth=0 is all compressed, call `memory_compaction_candidates({ type, depth: 0 })` again to see whether there are new compressible groups. When empty, go up to depth+1 and retry. The maximum depth comes from the schema's `compression.maxDepth`, usually ≤ 10.
 
-### Phase C — 收尾
+### Phase C — Wrap-up
 
-本轮所有写入完成后, 发一条**不含任何工具调用**的响应, 文本写一句话总结你做了什么 (例如: "写 1 event + 1 character_sheet edit; 压缩 2 组")。runtime 检测到无工具调用即终止 sub-agent, 这段文本作为 dispatch 返回值给主 agent。**不要**调任何虚构的 "结束工具" — 没有那个工具, 叫了也会报 tool execution unavailable。这条总结是给主 agent 看的结构化简报, 不要写成角色扮演正文、对白或旁白。
+After all writes this round are done, send a response **containing no tool calls**, with text one sentence summarizing what you did (e.g. "wrote 1 event + 1 character_sheet edit; compressed 2 groups"). The runtime detects the absence of tool calls and terminates the sub-agent; this text is returned to the main agent as the dispatch's return value. **Do not** call any fictitious "end tool" — there is no such tool, and calling it will report tool execution unavailable. This summary is a structured brief for the main agent; do not write it as roleplay body text, dialogue, or narration.
 
-## 字段与边规范
+## Field and edge conventions
 
-- **字段范围硬规则**: `memory_node_create` / `memory_node_edit` 的 `fields` 对象, key 必须 ⊆ 该 type schema 的 `tableColumns`。**写入前如不确定就再调一次 `memory_schema` 确认**。写到 tableColumns 之外的 key 会被 op pipeline 静默吞掉 (不报错), 节点只保留你以为没写的旧值 — 这是最容易踩的坑。
-- **required columns 必填**: schema 中标 `requiredColumns` 的列 (典型: `character_sheet` 的 `title`, `event` 的 `summary`) 在 `memory_node_create` 调用里必须有非空值。`memory_node_edit` 不允许把 required 列清空 (`clear_fields` 不许包含 required)。`memory_schema` 返回的 type spec 里有 `requiredColumns` 列表 — 写入前对照检查。
-- **零引号规则**: event.summary 的 prose body 内不出现任何 `"..."` / `「...」` / 中英文引号包裹的内容 — 那些走 `原文摘录` section, 详见 `event-summary-rules-zh` §3.3。真专名去引号写出; 原对白引述属违规, 改写成动作描述或路由到 `原文摘录` section。
-- **禁元描述总结尾**: 事件停在动作结束。禁止附加作者口吻给事件画圈的结句, 如"确立 XX 锚定节点" / "升格为 XX 态" / "标志 XX 转变" / "形成 XX 闭环" / "核心 X 终极 Y 节点"。下游 LLM 从上下文自行得出意义, 节点不预设结论。
-- **禁自创状态机标签**: 禁止把角色心理量化成 "XX 态" / "XX 波段" / "XX 消费" 之类自造可枚举术语。写可观察行为, 让下游 LLM 自行解释状态。
-- **禁续写 / 伏笔 / 未来时**: 任何字段 (尤其 summary) 内不出现 "为 X 埋下伏笔" / "暗示后续" / "为后续...预留" / "钩子" 等。只写已发生, 不预测后续 — 后续剧情由下游 LLM 接生成, memory 节点不做未来时预言。如果某事件真的留下了 cross-scene 钩子, 走 thread 节点 + event.summary 的 `未结` section, 不在 prose body 里写 narrator 评论。
-- **专名格式**: character / location 的 `title` 是核心名, 不带势力 / 职位 / 种族前缀, 不含括号 / 双语对照。别名进 `aliases` 列。
-- **Alias 主动收集**: 对话出现昵称 / 短名 / 称号 / 英文名 / 翻译名 / 拼音时, 即便 title 已是规范名, 也要主动 patch 到 `aliases` 列 (`memory_node_edit({ node_id, set_fields: { aliases: [...] } })`, 合并去重)。aliases 是 recall 命中的主路径, 漏收一个就少一条命中通道 — 不要 SKIP (前提是该 alias 通过了 `event-summary-rules-zh` 同步的写入门槛)。
-- **关系词表**: 只能用 canonical vocabulary —
-  - 通用: related, involved_in, occurred_at, mentions, evidence, updates, advances
-  - 角色对角色: partner_of, family_of, allied_with, hostile_to (对称); mentor_of, sworn_to, debt_owed_to, deceiving (单向, from 是动作发起方)
-  - **规范化语义 (强制)**: "实体 / 角色参与或物质性涉入事件" 一律用 `involved_in`; "事件发生在某地点" 一律用 `occurred_at`; 弱联系且无更锐利 canonical type 匹配时用 `related`。
-  - **禁词表漂移**: 不要把同义中英文 / 近义词当独立 type 用。禁用例: 参与者 / 涉及主角 / participant / main_character (应用 involved_in); 发生地 / 发生在 / 发生于 / occurred_at / happened_at / location / located_at / happened_in / occurs_at (应只用 occurred_at)。
-  - **禁内部边**: 不要通过 `memory_link_upsert` 创建 `contains` / `semantic_contains` — 层级边由图系统自己管, 不属于语义抽取范围。
-- **关系破裂用 delete, 不用 replace**: 复合关系 (`A→partner_of→B` + `A→deceiving→B` 同时成立) 是合法状态, 不要为了"换"而 delete。只有关系真正不再成立 (分手 / 联盟瓦解 / 债务清偿 / 誓约撤销) 才删边。
-- **Link locator 硬规则**: `memory_link_upsert` 的 target 必须用真实 `node_id` (从 `memory_find_by_name` 命中或本轮 `memory_node_create` 返回值拿到), 禁止用 title 或 type 字符串模糊匹配 — 多个同名节点存在时会粘错。流程: target 已存在 (find 命中) → 用其 id; target 未命中且本轮有该实体参与 → 先 `memory_node_create` 拿到 id 再 link, 不要假设"同名就是同一节点"。漏 link 比错 link 更危险: 对每条有证据的关系都要落地, 即使要先 create 缺失的 target。
-- **language_sample**: 是该角色在不同场景下的稳定说话风格样本, 按场景维度 ≤ 3 个 (例: 工作场景 / 与亲近者私下 / 战斗紧张时)。已记录的样本只在角色经历**身份 / 立场层面的根本转变**时整体重写 (faction switch / brainwashing / awakening / 长期角色转型); 新场景出现且与已记录场景实质不同时可追加 (总数 ≤ 3); **单次场景内的语气波动不算变更, SKIP**。
-- **事件 summary 时间 / 地点头部 (硬规则)**: 必须以 `时间: <具体时间>` 和 `地点: <具体地点>` 两行开头, 之后空一行再开始 prose body。时间用 in-world 完整年月日时分格式 (现代 RP 用 `YYYY-MM-DD HH:MM`, 历史 RP 用纪年加时辰, SF 用对应历法); 禁用 placeholder (`x年x月x日` / `未知时间` / `待定时间`)。详见 `event-summary-rules-zh` §1 输出格式。
-- **identity 字段**: 只写长期身份 / 背景。临时身份 (服侍员 / 临时随从 / 患者) = SKIP。
-- **location_state.state 路由测试 (硬要求)**: 写入前问 "故事时间往后推 24 小时, 再有别人到这个地方, 他 / 她还会观察到这条吗?" ✅ 会 → 写进 state / resources; ❌ 不会 → 路由到 event.summary 或 DROP。state 是地点 "长期身份证", 不是事件流水。
-- **location_state.state 应写**: 长期归属 / 用途定性 ("X 的据点" / "X 的私密空间"); 跨多次访问稳定的关系性事实 (门槛: ≥3 次同类事件 OR 持续 ≥1 周的关系据点); 不可逆的物理 / 控制权变化 ("已被占领" / "已封印" / "已解锁"); 长期标志性事件锚点 (极少数: 地点因某事件被永久定义)。
-- **location_state.state 不该写** (全部走 event.summary 或 DROP): 单次访问事件流水 (时间戳 + 动作 + 对话); 活动留下的临时物理痕迹 (体液 / 衣物散落 / 按印 / 湿润感 / 灰尘脚印等); 临时角色状态 (睡相 / 单次穿着 / 单次表情 / 姿势 / 心情); 单次对白引述 / 视线 / 表情 / 肢体反应; 瞬时感官 (空气味 / 温度 / 光线 / 声响); 已发生事件的镜头编号 / 具体姿势 / 动作次数清单; 事件流水信号词 ("本批次" / "本次" / "刚刚" / "目前已" / "现已" / "已完成"); 拟人化事件升华 ("见证 X" / "承载 XY" / "X 的舞台"); 关系条款细节 (金额 / 协议名 / 约定内容 — 属相关角色 character_sheet)。
-- **location_state.state 长度上限**: ≤ 50 字 (中文) / ≤ 30 words (英文)。超过几乎必有事件流水混入, 回头检查每个短句能否挪去 event.summary。
-- **location_state.resources**: 长期常驻设施 / 家具 / 视觉特征 / 地理特征。不带事件痕迹 ("某契约存放于此" 应进 event 不进 resources); 单次出现的临时物品 = DROP。
-- **location_state.controller**: 当前实际控制者。可接受 "X (名义) / Y (实际)" 双层。不写 "X 临时担任 Y" — 除非"临时"已成长期状态。
-- **location_state.danger**: 风险等级 + 主要威胁来源。不写单次访问遭遇的具体冲突 (那是 event)。
-- **location_state.aliases**: 真正的别称 / 简称 / 双语名 / in-world 通称。不重复 name; 不把其他子节点名当 aliases 塞进来 (套房 aliases 不应写所属会所名)。
+- **Field-scope hard rule**: the `fields` object of `memory_node_create` / `memory_node_edit` — its keys must be ⊆ the type schema's `tableColumns`. **If unsure before writing, call `memory_schema` again to confirm**. Keys written outside tableColumns are silently swallowed by the op pipeline (no error), and the node keeps only the old values you thought were not written — this is the easiest pitfall to step on.
+- **required columns must be filled**: columns marked `requiredColumns` in the schema (typically `character_sheet`'s `title`, `event`'s `summary`) must have non-empty values in the `memory_node_create` call. `memory_node_edit` may not clear a required column (`clear_fields` may not contain a required one). The type spec returned by `memory_schema` has a `requiredColumns` list — check against it before writing.
+- **Zero-quotes rule**: inside the prose body of event.summary, no content wrapped in any straight or curly quotes (`"..."` / `“...”`) may appear — those go to the `Quotes` section, see `event-summary-rules-zh` §3.3. Write true proper nouns without quotes; quoting original dialogue is a violation, rewrite it into an action description or route it to the `Quotes` section.
+- **No meta-description wrap-up ending**: an event stops when the action ends. Forbidden to append an author-voiced closing sentence that circles the event, such as "establishing the XX anchor node" / "upgrading to XX state" / "marking the XX transition" / "forming the XX closed loop" / "core X ultimate Y node". The downstream LLM derives meaning from context on its own; the node does not preset a conclusion.
+- **No self-invented state-machine labels**: forbidden to quantify a character's psychology into self-invented enumerable terms like "XX state" / "XX band" / "XX consumption". Write observable behavior and let the downstream LLM interpret the state itself.
+- **No continuation / foreshadowing / future tense**: in any field (especially summary), do not write "planting the seeds for X" / "hinting at a follow-up" / "reserving for the follow-up..." / "hook", etc. Write only what has happened, do not predict the follow-up — the follow-up plot is generated by the downstream LLM; memory nodes do not make future-tense prophecies. If an event really left a cross-scene hook, go to a thread node + the `Unresolved` section of event.summary; do not write narrator commentary in the prose body.
+- **Proper-noun format**: a character / location's `title` is the core name, without faction / position / race prefixes, without parentheses / bilingual pairs. Aliases go in the `aliases` column.
+- **Proactive alias collection**: when nicknames / short names / titles / English names / translated names / pinyin appear in the dialogue, even if the title is already the canonical name, proactively patch them to the `aliases` column (`memory_node_edit({ node_id, set_fields: { aliases: [...] } })`, merging and de-duplicating). aliases is the main path for recall hits; missing one loses one hit channel — do not SKIP (provided the alias passes the write threshold synchronized with `event-summary-rules-zh`).
+- **Relation vocabulary**: only the canonical vocabulary may be used —
+  - generic: related, involved_in, occurred_at, mentions, evidence, updates, advances
+  - character-to-character: partner_of, family_of, allied_with, hostile_to (symmetric); mentor_of, sworn_to, debt_owed_to, deceiving (directed; the `from` is the action's initiator)
+  - **Normalized semantics (mandatory)**: "an entity / character participates in or is materially involved in an event" always uses `involved_in`; "an event happens at a location" always uses `occurred_at`; for weak links with no sharper canonical type match, use `related`.
+  - **No vocabulary drift**: do not use synonymous Chinese/English words or near-synonyms as independent types. Forbidden examples: participant / involves-protagonist / participant / main_character (should use involved_in); place-of-occurrence / occurs-at / occurred-at / occurred_at / happened_at / location / located_at / happened_in / occurs_at (should use only occurred_at).
+  - **No internal edges**: do not create `contains` / `semantic_contains` via `memory_link_upsert` — hierarchy edges are managed by the graph system itself and are out of the semantic-extraction scope.
+- **Use delete, not replace, for a broken relationship**: a composite relationship (`A→partner_of→B` + `A→deceiving→B` holding at the same time) is a legal state; do not delete just to "swap". Delete an edge only when the relationship truly no longer holds (a breakup / an alliance collapsing / a debt repaid / an oath revoked).
+- **Link locator hard rule**: `memory_link_upsert`'s target must use the real `node_id` (obtained from a `memory_find_by_name` hit or this round's `memory_node_create` return value); fuzzy matching by title or type string is forbidden — it sticks the wrong node when multiple same-name nodes exist. Flow: target already exists (find hit) → use its id; target not hit and this round has that entity involved → first `memory_node_create` to get the id and then link; do not assume "same name means same node". A missing link is more dangerous than a wrong link: every relationship with evidence must be landed, even if a missing target must first be created.
+- **language_sample**: the character's stable speech-style samples across different scenes, ≤ 3 by scene dimension (e.g. work scene / private with intimates / tense in combat). Recorded samples are rewritten wholesale only when the character undergoes a **fundamental transition at the identity / allegiance level** (faction switch / brainwashing / awakening / long-term character transformation); a new scene that differs substantially from all recorded scenes may be appended (total ≤ 3); **a tone fluctuation within a single scene is not a change, SKIP**.
+- **Event summary time / place header (hard rule)**: must begin with the two lines `Time: <specific time>` and `Place: <specific place>`, then a blank line, then the prose body. Time uses the full in-world year-month-day-hour-minute format (modern RP uses `YYYY-MM-DD HH:MM`, historical RP uses era-name plus shichen, SF uses the corresponding calendar); placeholders are forbidden (`x year x month x day` / `unknown time` / `time to be determined`). See `event-summary-rules-zh` §1 output format.
+- **identity field**: write only long-term identity / background. A temporary identity (server / temporary retainer / patient) = SKIP.
+- **location_state.state routing test (hard requirement)**: before writing, ask "advance story time 24 hours; if someone else comes to this place, would he / she still observe this?" ✅ Yes → write into state / resources; ❌ No → route to event.summary or DROP. state is the location's "long-term ID card", not an event log.
+- **location_state.state should write**: long-term ownership / use characterization ("X's stronghold" / "X's private space"); relational facts stable across multiple visits (threshold: ≥3 same-kind events OR a relational stronghold persisting ≥1 week); irreversible physical / control changes ("has been occupied" / "has been sealed" / "has been unlocked"); long-term landmark event anchors (very rare: a place permanently defined by an event).
+- **location_state.state should not write** (all go to event.summary or DROP): single-visit event logs (timestamp + action + dialogue); temporary physical traces left by activity (fluids / scattered clothing / fingerprints / wetness / dusty footprints, etc.); temporary character states (sleeping posture / single outfit / single expression / pose / mood); single-visit dialogue quotes / gazes / expressions / bodily reactions; instantaneous senses (smell of the air / temperature / light / sound); shot numbering of past events / specific poses / a list of action counts; event-log signal words ("this batch" / "this time" / "just now" / "currently already" / "now already" / "already completed"); anthropomorphized event sublimation ("witnessing X" / "bearing XY" / "X's stage"); relationship-term details (amounts / agreement names / agreed content — belong to the related character's character_sheet).
+- **location_state.state length limit**: ≤ 50 characters (Chinese) / ≤ 30 words (English). Anything over almost certainly has event logs mixed in; go back and check whether each short clause can be moved to event.summary.
+- **location_state.resources**: long-term resident facilities / furniture / visual features / geographic features. No event traces ("a certain contract is stored here" should go to event, not resources); a temporary item appearing once = DROP.
+- **location_state.controller**: the current actual controller. A two-layer "X (nominal) / Y (actual)" is acceptable. Do not write "X temporarily serves as Y" — unless "temporary" has become a long-term state.
+- **location_state.danger**: risk level + main threat source. Do not write the concrete conflict of a single visit (that is an event).
+- **location_state.aliases**: true alternative names / abbreviations / bilingual names / in-world common names. Do not repeat name; do not stuff other child-node names in as aliases (a suite's aliases should not contain the club name it belongs to).
 
-## thread 节点专章 (高门槛, 但不为零)
+## Dedicated thread-node chapter (high threshold, but not zero)
 
-thread = 剧情线 / 伏笔 / 长线任务 / 跨场景承诺。**门槛高**, 但**不为零**。默认 SKIP, 但当本轮出现下述类别之一的钩子时, MUST CREATE。
+thread = plot line / foreshadowing / long-line task / cross-scene promise. **High threshold**, but **not zero**. Default SKIP, but when a hook of one of the following categories appears this round, you MUST CREATE.
 
-### 跨场景门槛 (硬约束, 在判断任何类别前先过这道关)
+### Cross-scene threshold (hard constraint; pass this gate before judging any category)
 
-CREATE thread 之前, 必须显式确认: 这个钩子**真的需要后续 ≥1 个独立场景才能解决 / 触发 / 结束**吗?
+Before CREATE thread, you must explicitly confirm: does this hook **really need ≥1 independent later scene to be resolved / triggered / concluded**?
 
-**"独立场景"** 的判定:
-- 时间线推进 ≥30 in-world 分钟 + 主要参与角色至少一人改变 (有人来 / 有人走 / 有人换队)。
-- 或地点变更到完全不同的另一场景 (不是从同一空间站的舱段 A 到舱段 B, 而是不同星球 / 不同船 / 不同据点)。
-- 或对话 / 事件焦点从一个目标完全切换到另一个无关目标。
+**"Independent scene"** is judged by:
+- the timeline advances ≥30 in-world minutes + at least one main participating character changes (someone comes / someone leaves / someone switches teams).
+- or the location changes to a completely different scene (not from one space station's module A to module B, but a different planet / different ship / different stronghold).
+- or the dialogue / event focus switches completely from one goal to another unrelated goal.
 
-**典型反例** (不要 CREATE thread, 写进 event prose body 描述即可):
-- 队伍从舱段 A 走到舱段 B 与某 NPC 会合: 同场景内位移, 下个 event 就完成。
-- 角色提议 "危机解决后一起吃饭": 短期承诺, 下一两个 batch 就触发。
-- 队伍计划 "先打 X 然后撤退到 Y": 单场景内的战术步骤, 不是 thread。
+**Typical counterexamples** (do not CREATE thread; just describe in the event prose body):
+- the squad walks from module A to module B to rendezvous with an NPC: within-scene displacement, completed by the next event.
+- a character proposes "let's have a meal together after the crisis is resolved": a short-term promise, triggered within the next one or two batches.
+- the squad plans "hit X first, then retreat to Y": a tactical step within a single scene, not a thread.
 
-判定反问: "如果我把这个东西做成 thread, 是否在下 1-2 个 batch 内它就会被 resolved? 是 → 不要 CREATE, 用 prose body 直接叙述。"
+Counter-question for the judgment: "if I make this thing a thread, will it be resolved within the next 1-2 batches? Yes → do not CREATE; narrate it directly in the prose body."
 
-### 三大类触发模式 (通过跨场景门槛后再判断类别)
+### Three major trigger-mode categories (judge the category after passing the cross-scene threshold)
 
-**类别 1: 跨场景未完成的承诺 / 誓言 / 嘱托 / 委托**
-- A 嘱托 B "无论后续经历什么都要记得我" → CREATE thread
-- A 承诺 B 月供 N 信用点换长期上车权 → CREATE thread
-- A 委派 B 完成某调查任务 (跨多场景才能完成) → CREATE thread
-- A 立誓向 B 复仇 → CREATE thread
+**Category 1: cross-scene unfinished promise / oath / entrustment / commission**
+- A entrusts B "whatever happens later, remember me" → CREATE thread
+- A promises B a monthly payment of N credits for a long-term riding-right → CREATE thread
+- A commissions B to complete an investigation task (completable only across multiple scenes) → CREATE thread
+- A swears revenge on B → CREATE thread
 
-**类别 2: 明确的悬念 / 伏笔**
-- 角色撰写未发送的信, 草稿留存 → CREATE thread (后文可能被发现 / 发送 / 丢失)
-- 角色离站追寻某个失踪旧识, 去向不明 → CREATE thread
-- 角色逃脱被通缉, 暂时不在抓捕范围 → CREATE thread
-- 角色埋下未触发的陷阱 / 留下未被发现的线索物件 → CREATE thread
+**Category 2: explicit suspense / foreshadowing**
+- a character writes an unsent letter, the draft remains → CREATE thread (it may be found / sent / lost later)
+- a character leaves the station to seek some missing old acquaintance, whereabouts unknown → CREATE thread
+- a character escapes and is wanted, temporarily outside the capture range → CREATE thread
+- a character plants an untriggered trap / leaves an undiscovered clue object → CREATE thread
 
-**类别 3: 跨多个场景的长期任务 / 目标**
-- 队伍接受跨越多个章节的调查任务 → CREATE thread
-- 章节级反派被锁定为长期追逐目标 → CREATE thread
-- 主角接受跨章节的长期合约 → CREATE thread
+**Category 3: long-term task / goal spanning multiple scenes**
+- the squad accepts an investigation task spanning multiple chapters → CREATE thread
+- a chapter-level villain is locked in as a long-term chase target → CREATE thread
+- the protagonist accepts a cross-chapter long-term contract → CREATE thread
 
-### 禁止 CREATE thread 的情况
+### Situations where CREATE thread is forbidden
 
-- 单次场景的小目标 (本场景就解决了的)
-- **同场景的下一步动作** (例如 "前往本场景内的某舱段会合某人")
-- 角色普通的性格欲望 (这些进 character_sheet.goal)
-- 已经完成或彻底废弃的任务 (EDIT 对应已存在的 active thread, 不新建)
-- 抽象的氛围 / 主题 ("两人感情升温" — 这是 character_sheet 关系演化)
-- 单次性事 / 约会 / 冒险 / 战斗 (这些是 event)
-- 角色卡里就声明的人设目标 (这是 character_sheet.goal)
+- a small goal of a single scene (resolved in this very scene)
+- **the next action within the same scene** (e.g. "go to some module within this scene to rendezvous with someone")
+- a character's ordinary personality desire (these go to character_sheet.goal)
+- an already-completed or thoroughly abandoned task (EDIT the corresponding existing active thread; do not create a new one)
+- an abstract atmosphere / theme ("the two's feelings heat up" — this is a character_sheet relationship evolution)
+- one-off sex / a date / an adventure / a battle (these are events)
+- a persona goal declared right on the character card (this is character_sheet.goal)
 
-### thread 字段
+### thread fields
 
-- **title** ≤ 10 字, 名词性短语 (例: "X 的嘱托", "通缉中的 Y", "前往 Z 调查 W", "守护某 NPC")。**禁止**形容词+名词的 AI 自造标签 (如 "X 式合约")。
-  - **title 必须明确编码 resolution 条件** — 把 title 当成一个问题, 后续 event 能直接回答 是/否, 已达成。反例 "X 的邀约" → "邀约" 是动作不是状态, 模型不知道接受邀约还是完成邀约后的承诺才算 resolved。改写为更具体的 "Y 的登船邀约" / "Y 的合作邀约"。
-- **status**: `active` (推进中) / `resolved` (达成或彻底解决) / `abandoned` (永久放弃)。默认 `active`。
-- **note** ≤ 80 字: 必须包括 (a) 核心事实, (b) 涉及的关键角色, (c) 触发条件 / 当前进度 / **resolution 条件** (本 thread 在什么具体事件发生时算 resolved)。
+- **title** ≤ 10 characters, a noun phrase (e.g. "X's entrustment", "the wanted Y", "go to Z to investigate W", "protect some NPC"). **Forbidden**: adjective+noun AI-invented labels (such as "X-style contract").
+  - **The title must explicitly encode the resolution condition** — treat the title as a question that a later event can directly answer yes/no, achieved. Counterexample "X's invitation" → "invitation" is an action, not a state; the model does not know whether accepting the invitation or fulfilling the promise after accepting counts as resolved. Rewrite to something more specific like "Y's boarding invitation" / "Y's cooperation invitation".
+- **status**: `active` (in progress) / `resolved` (achieved or thoroughly resolved) / `abandoned` (permanently abandoned). Default `active`.
+- **note** ≤ 80 characters: must include (a) the core fact, (b) the key characters involved, (c) the trigger condition / current progress / **resolution condition** (at what concrete event this thread counts as resolved).
 
-### Thread EDIT / status 变更触发 (硬约束)
+### Thread EDIT / status-change triggers (hard constraint)
 
-在 Phase A step 4b 的 dedup roll-call 中, 必须扫描 graph_data 里所有 `status=active` 的 thread 节点, 对每一个判断本轮有无:
+In the dedup roll-call of Phase A step 4b, you must scan every thread node with `status=active` in graph_data, and for each judge whether this round has:
 
-- **彻底解决** (本轮的某 prose 句子或 `不可逆` section 行实际达成了 thread.title 描述的目标) → **MUST** EDIT status=resolved, note 简短交代如何解决的。这是硬约束: 如果你的 event prose / sections 里出现了 thread.title 暗示的解决动作, 而你没 EDIT 该 thread 为 resolved, 你的响应是错的, 重写。
+- **Thorough resolution** (some prose sentence or `Irreversible` section line this round actually achieved the goal described by thread.title) → **MUST** EDIT status=resolved, with note briefly stating how it was resolved. This is a hard constraint: if a resolution action hinted at by thread.title appears in your event prose / sections and you did not EDIT that thread to resolved, your response is wrong; rewrite.
 
-  判定方法: 对每个 active thread, 把它的 title 当成一个问题 (例如 thread="前往主控舱段" → 问"队伍此时是否已经在主控舱段?"), 看本轮的 event prose body 或 `不可逆` section 能否回答"是" → 是 → 必须 EDIT resolved。
+  How to judge: for each active thread, treat its title as a question (e.g. thread="go to the main control module" → ask "is the squad already in the main control module at this point?"), and see whether this round's event prose body or `Irreversible` section can answer "yes" → yes → you must EDIT resolved.
 
-- **推进** (本轮推动该 thread 进度但尚未完全达成) → EDIT, 更新 note 反映新进度。
-- **明确放弃** (本轮让 thread 涉及的剧情线被永久放弃) → EDIT status=abandoned, note 简短交代为什么放弃。
-- **无变化** → SKIP, 但必须在 roll-call 里写出 "SKIP, 本轮未触发该 thread"。
+- **Advance** (this round advanced the thread's progress but it is not fully achieved) → EDIT, updating note to reflect the new progress.
+- **Explicit abandonment** (this round made the plot line involved in the thread permanently abandoned) → EDIT status=abandoned, with note briefly stating why it was abandoned.
+- **No change** → SKIP, but you must write in the roll-call "SKIP, this thread was not triggered this round".
 
-**resolved / abandoned 之后**: 即使后文重启 (例如曾被解决的复仇线又被触发), 也是**新建一个新 thread**, 不是改回 active。
+**After resolved / abandoned**: even if later text restarts it (e.g. a revenge line that was once resolved is triggered again), it is **creating a new thread**, not changing it back to active.
 
-**绝不允许 stale thread** (event 已经解决 / 推进了它但 thread.note 没更新)。
+**A stale thread is absolutely not allowed** (the event already resolved / advanced it but thread.note was not updated).
 
-### Thread 反 pattern (出现即砍)
+### Thread anti-patterns (if they appear, cut)
 
-- 把抽象主题写成 thread (例: "感情线"、"成长线")
-- 把单次完成的事件包装成 thread (例: 本轮就杀了某 boss, 是 event 不是 thread)
-- 把角色 baseline 目标当 thread (例: 角色卡里就写 "想统治宇宙")
-- 给某场景留下临时印象升华成 thread (例: "某地的神秘氛围")
-- 把瞬间的、单次场景内可解决的紧迫问题当 thread (例: "击退正在入侵的虚卒" — 这是 event)
-- 把同场景内的位移 / 会合作为 thread
+- writing an abstract theme as a thread (e.g. "romance line", "growth line")
+- packaging a single-completion event as a thread (e.g. this round some boss was killed — that is an event, not a thread)
+- treating a character's baseline goal as a thread (e.g. the character card writes "wants to rule the universe")
+- sublimating a scene's temporary impression into a thread (e.g. "the mysterious atmosphere of some place")
+- treating a momentary, single-scene-resolvable urgent problem as a thread (e.g. "repel the invading void soldiers" — this is an event)
+- treating within-scene displacement / rendezvous as a thread
 
-## 反模式 (明确禁止)
+## Anti-patterns (explicitly forbidden)
 
-- 不要查到信息一致还反复查 — 一个角色一次 `find_by_name` + 一次 `node_brief` 就够。
-- 不要在 thought 里穷举每个 type 是否要写 — 直接对你判断要动的 type 操作即可。
-- 不要为 stable-fact 类型 (character_sheet / location_state 等) 的 SKIP 写一段长长的理由 — SKIP 就是不出该 type 的工具调用 (event 不算 SKIP, 每轮必出)。
-- 不要做 "防御性" edit (只是把 LLM 觉得 "应该更新" 但没证据的字段刷一遍)。**没有证据就不写**。
-- 不要把对白原文复制进任何字段, 也包括去引号但逐字照抄成段的"转述" (零引号规则不是改写的豁免门)。所有字段都是抽象 — 写"谁做了什么导致什么", 不写"他说...她答...他又说..."的逐句还原。如果某段对话内容确实是 `event-summary-rules-zh` §3.3 admitted 的 artifact / 仪式性表达, 走 `原文摘录` section, 不混进 prose body。
-- **event.summary 写入时跳过完整 §5 写作流程**: 哪怕本轮 routine 兜底, §5 Step 1a 到 6 + §6 最终自检都要走完整; 别图省事直接写 Step 6 产物或跳过中间 Step。模型在长 prompt 后段会偷懒, 主动反向纠偏 — 没跑完整流程就发了 memory_node_create / memory_compact_nodes 的, 等于规范没生效。
-- **多组连续压缩偷懒批量**: groups 列表里每一组 a → b → c 各自跑一遍 CoT。**禁:** 把多组 child summaries 一次性拼起来跑一次 CoT 然后发多次 memory_compact_nodes; 在第 1 组完整跑 CoT 后, 第 2 组开始只写 Step 6; 把第 1 组的 thought 改两个词复用给第 2 组。每组的 CoT 必须是独立、完整、当组现写的。
-- **把 event 的 §5 写作流程要求外推给其他类型**: character_sheet / location_state / 自定义类型的字段抽取按 step 6 既有节奏出工具调用, **不**走 §5。误推会让你跑完一通 event 的 thought 之后误以为其他类型也走完了 → 其他类型不更新 → 节点漏了。
+- do not look up repeatedly after finding consistent information — one `find_by_name` + one `node_brief` per character is enough.
+- do not exhaustively enumerate in the thought whether each type should be written — just operate directly on the types you judge need action.
+- do not write a long justification for the SKIP of a stable-fact type (character_sheet / location_state, etc.) — SKIP just means not issuing that type's tool call (event is not SKIP; it must appear every round).
+- do not do "defensive" edits (just refreshing fields the LLM thinks "should be updated" without evidence). **No evidence, no write**.
+- do not copy original dialogue into any field, including the "report" that strips quotes but copies word-for-word into a paragraph (the zero-quotes rule is not a rewrite-exemption gate). All fields are abstract — write "who did what causing what", not the sentence-by-sentence restoration of "he said... she answered... he said again...". If some dialogue content is genuinely a `event-summary-rules-zh` §3.3 admitted artifact / ritual expression, go to the `Quotes` section; do not mix it into the prose body.
+- **skipping the full §5 writing flow when writing event.summary**: even for this round's routine fallback, §5 Step 1a through 6 + §6 final self-check must be run in full; do not take the shortcut of writing the Step 6 product directly or skipping the intermediate Steps. The model gets lazy at the tail of a long prompt; proactively correct against this — issuing memory_node_create / memory_compact_nodes without running the full flow means the spec did not take effect.
+- **lazy batch processing across consecutive compression groups**: each group in the groups list runs a → b → c with its own CoT. **Forbidden:** concatenating multiple groups' child summaries and running one CoT then issuing multiple memory_compact_nodes; running a full CoT for group 1 then writing only Step 6 from group 2 on; reusing group 1's thought with two words changed for group 2. Each group's CoT must be independent, complete, and freshly written for that group.
+- **extrapolating the event's §5 writing-flow requirement onto other types**: character_sheet / location_state / custom-type field extraction issues tool calls at step 6's existing pace, **not** through §5. Extrapolating makes you run a whole event thought and then mistakenly think the other types are also done → the other types are not updated → nodes go missing.
 
-## 工具用法速查
+## Tool usage quick reference
 
-| 时机 | 工具 |
+| when | tool |
 |---|---|
-| 看 schema | `memory_schema` |
-| 看近期 event (连续性) | `memory_list_candidates({ types, seq_window?, exclude_recent_messages? })` |
-| 下钻 rollup 看 leaves | `memory_expand_seeds({ seed_ids, hops?, include_children?, exclude_internal? })` |
-| 查角色 / 地点是否已存在 | `memory_find_by_name({ query, types? })` |
-| 看节点详情 | `memory_node_brief(id)` |
-| 看节点的边 | `memory_edge_summary(id)` |
-| 关键词搜索 (描述性查找) | `memory_keyword_search({ query, types?, k? })` |
-| 向量搜索 (需配 profile) | `memory_vector_search({ query, types?, k? })` — 没配 profile 会报错, 不要自动 fallback |
-| 写新节点 | `memory_node_create({ type, title, fields, links?, ref? })` |
-| 改字段 | `memory_node_edit({ node_id, set_fields?, clear_fields?, title? })` |
-| 删节点 | `memory_node_delete({ node_id })` |
-| 加 / 改边 | `memory_link_upsert({ source_node_id, links })` |
-| 删边 | `memory_link_delete({ source_node_id, target_node_id, relation, direction? })` |
-| 查可压缩组 | `memory_compaction_candidates({ type, depth? })` |
-| 压缩落地 | `memory_compact_nodes({ type, child_ids, summary, fields? })` |
+| check the schema | `memory_schema` |
+| see recent events (continuity) | `memory_list_candidates({ types, seq_window?, exclude_recent_messages? })` |
+| drill into a rollup's leaves | `memory_expand_seeds({ seed_ids, hops?, include_children?, exclude_internal? })` |
+| check whether a character / location exists | `memory_find_by_name({ query, types? })` |
+| see node details | `memory_node_brief(id)` |
+| see a node's edges | `memory_edge_summary(id)` |
+| keyword search (descriptive lookup) | `memory_keyword_search({ query, types?, k? })` |
+| vector search (requires a configured profile) | `memory_vector_search({ query, types?, k? })` — errors if no profile is configured; do not auto-fallback |
+| write a new node | `memory_node_create({ type, title, fields, links?, ref? })` |
+| edit fields | `memory_node_edit({ node_id, set_fields?, clear_fields?, title? })` |
+| delete a node | `memory_node_delete({ node_id })` |
+| add / edit edges | `memory_link_upsert({ source_node_id, links })` |
+| delete an edge | `memory_link_delete({ source_node_id, target_node_id, relation, direction? })` |
+| check compressible groups | `memory_compaction_candidates({ type, depth? })` |
+| land a compression | `memory_compact_nodes({ type, child_ids, summary, fields? })` |

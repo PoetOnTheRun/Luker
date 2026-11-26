@@ -1093,7 +1093,7 @@ export function createIteratePage(app) {
                 turns,
                 messages,
                 targetId: src.targetId,
-                note: '（这段对话是从之前的对话分出来的。前面列出的改动，已应用的已经保存进 Luker，其余没有保存；以现在读到的内容为准。）',
+                note: '(This conversation was branched off an earlier conversation. Of the changes listed above, the applied ones are already saved into Luker and the rest were not saved; go by the content you read now.)',
             }, sOpts);
             sessionScopes.set(created.id, clone(sOpts));
             selectionVersion++;
@@ -1647,7 +1647,7 @@ export function createIteratePage(app) {
             }
             if (withReply) {
                 const reply = await app.source?.lastReply?.();
-                if (reply) userContent += `${userContent ? '\n\n' : ''}<最近一条回复>\n${reply}\n</最近一条回复>`;
+                if (reply) userContent += `${userContent ? '\n\n' : ''}<latest_reply>\n${reply}\n</latest_reply>`;
             }
             current = await saveTo({
                 turns: [
@@ -2197,7 +2197,7 @@ export function createIteratePage(app) {
                     : x));
                 const updated = await store.update(id, {
                     turns: nextTurns,
-                    note: `（用户撤销了上一轮应用的改动：${turn.changes.map(c => c.label).join(listSeparator())}。现在是改之前的样子。）`,
+                    note: `(User reverted the changes applied in the last round: ${turn.changes.map(c => c.label).join(listSeparator())}. It is now as it was before the changes.)`,
                 }, sOpts);
                 if (sharedBus && staleProposalIds.length) {
                     sharedBus.discardEntries(staleProposalIds);

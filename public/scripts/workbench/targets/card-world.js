@@ -565,7 +565,7 @@ function rewriteDepthWorldInfoToAfterWithNotes(payload = {}) {
         for (const line of lines) {
             const content = String(line ?? '').trim();
             if (!content) continue;
-            blocks.push(`[原聊天深度注入: ${depth}]\n${content}`);
+            blocks.push(`[injected at original chat depth: ${depth}]\n${content}`);
         }
     }
     payload.worldInfoDepth = [];
