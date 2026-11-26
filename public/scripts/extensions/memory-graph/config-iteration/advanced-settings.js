@@ -9,7 +9,7 @@
  */
 
 import { CONFIG_FIELDS } from './fields.js';
-import { initializePromptDefaults } from '../../../lib/prompt-values.js';
+import { initializePromptDefaults, reseedCjkPromptDefaults } from '../../../lib/prompt-values.js';
 
 const PROMPT_DEFAULTS = Object.fromEntries(Object.values(CONFIG_FIELDS)
     .filter(def => def.kind === 'text')
@@ -24,7 +24,14 @@ export const ADVANCED_SETTING_DEFAULTS = Object.freeze(Object.fromEntries(
 
 /** Initialize legacy prompt values, keeping character overrides sparse. */
 export function migrateAdvancedPromptSettings(settings, { sparse = false } = {}) {
-    return initializePromptDefaults(settings, PROMPT_DEFAULTS, { sparse });
+    const initialized = initializePromptDefaults(settings, PROMPT_DEFAULTS, { sparse });
+    // Existing installs froze the Chinese defaults on first run; the global
+    // scope refreshes any stock prompt that still carries CJK now that the
+    // shipped text is English. Character overrides stay sparse — never reseed
+    // them. `initialized` (blank fill) and `reseeded` are combined so callers
+    // persist either change.
+    const reseeded = sparse ? false : reseedCjkPromptDefaults(settings, PROMPT_DEFAULTS);
+    return initialized || reseeded;
 }
 
 /**

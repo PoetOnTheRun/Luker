@@ -16,7 +16,8 @@ import {
 } from './anchors.js';
 import { i18n, i18nFormat } from './i18n.js';
 import { isAnyBuiltinPresetRefSyntax, isCurrentPresetSentinel } from '../../lib/builtin-presets.js';
-import { initializePromptDefaults, requireStoredPrompt } from '../../lib/prompt-values.js';
+import { initializePromptDefaults, requireStoredPrompt, reseedCjkPromptDefaults } from '../../lib/prompt-values.js';
+import { reseedFactoryPresetPrompts } from './prompt-reseed.js';
 import { ensureStyles } from './styles.js';
 import { STATE_ERROR_REASONS } from '../../lib/state-errors.js';
 import {
@@ -407,7 +408,7 @@ export function ensureSettings() {
         }
     }
     delete extension_settings[MODULE_NAME].capsuleIncludeRawJson;
-    if (initializePromptDefaults(extension_settings[MODULE_NAME], {
+    const orchestrationPromptDefaults = {
         singleAgentSystemPrompt: DEFAULT_SINGLE_AGENT_SYSTEM_PROMPT,
         singleAgentUserPromptTemplate: DEFAULT_SINGLE_AGENT_USER_PROMPT_TEMPLATE,
         capsuleCustomInstruction: defaultSettings.capsuleCustomInstruction,
@@ -416,7 +417,16 @@ export function ensureSettings() {
         iterModePromptDirector: DEFAULT_DIRECTOR_ITERATION_MODE_BLOCK,
         iterModePromptAgenda: DEFAULT_AGENDA_ITERATION_MODE_BLOCK,
         iterModePromptSpec: DEFAULT_SPEC_ITERATION_MODE_BLOCK,
-    })) saveSettingsDebounced();
+    };
+    // initializePromptDefaults fills blanks once; reseedCjkPromptDefaults
+    // refreshes an existing install whose stored copy is still Chinese.
+    if (initializePromptDefaults(extension_settings[MODULE_NAME], orchestrationPromptDefaults)
+        || reseedCjkPromptDefaults(extension_settings[MODULE_NAME], orchestrationPromptDefaults)) saveSettingsDebounced();
+    // Factory preset bodies are copied into presetLibraries on first open; refresh
+    // any still carrying CJK (no-op once done).
+    if (reseedFactoryPresetPrompts(extension_settings[MODULE_NAME])) {
+        saveSettingsDebounced();
+    }
     // Stored prompts shadow the code defaults: rewrite the routing lines that
     // still name the removed up-front routing dump so the AI is pointed at
     // luker_orch_list_preset_routing. Runs after the legacy

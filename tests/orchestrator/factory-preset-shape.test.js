@@ -42,16 +42,16 @@ describe('createFactoryPresetForMode', () => {
         expect(result).toHaveLength(2);
     });
 
-    test('director array first entry is Full (id=default-full, name="Default (记忆图 + 搜索)")', () => {
+    test('director array first entry is Full (id=default-full, name="Default (Memory Graph + Search)")', () => {
         const result = createFactoryPresetForMode(ORCH_EXECUTION_MODE_DIRECTOR);
         expect(result[0].id).toBe('default-full');
-        expect(result[0].name).toBe('Default (记忆图 + 搜索)');
+        expect(result[0].name).toBe('Default (Memory Graph + Search)');
     });
 
-    test('director array second entry is Minimal (id=default, name="Default (无记忆图，无搜索)")', () => {
+    test('director array second entry is Minimal (id=default, name="Default (No Memory Graph, No Search)")', () => {
         const result = createFactoryPresetForMode(ORCH_EXECUTION_MODE_DIRECTOR);
         expect(result[1].id).toBe('default');
-        expect(result[1].name).toBe('Default (无记忆图，无搜索)');
+        expect(result[1].name).toBe('Default (No Memory Graph, No Search)');
     });
 
     test('director Full entry has memory_curator in sub-agents', () => {

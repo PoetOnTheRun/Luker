@@ -151,7 +151,7 @@ describe('preset-library — active preset resolution', () => {
         const settings = freshSettings();
         const result = lib.getActivePreset(settings, 'director', { scope: 'global' });
         expect(result.ok).toBe(true);
-        expect(result.state?.name).toBe('Default (记忆图 + 搜索)');
+        expect(result.state?.name).toBe('Default (Memory Graph + Search)');
         expect(settings.presetLibraries.director['default-full']).toBeTruthy();
         expect(settings.presetLibraries.director['default']).toBeTruthy();
         expect(settings.activePresetIds.director).toBe('default-full');

@@ -551,8 +551,8 @@ export function createFactoryPresetForMode(mode) {
     }
     if (mode === _ORCH_EXECUTION_MODE_DIRECTOR) {
         return [
-            { id: 'default-full', name: 'Default (记忆图 + 搜索)',    ..._createFullDirectorProfile() },
-            { id: 'default',      name: 'Default (无记忆图，无搜索)', ..._createMinimalDirectorProfile() },
+            { id: 'default-full', name: 'Default (Memory Graph + Search)',    ..._createFullDirectorProfile() },
+            { id: 'default',      name: 'Default (No Memory Graph, No Search)', ..._createMinimalDirectorProfile() },
         ];
     }
     if (mode === ORCH_EXECUTION_MODE_AGENDA) {

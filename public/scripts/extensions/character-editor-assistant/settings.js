@@ -12,7 +12,7 @@ import {
 } from '../../lens-shared/grouped-preset-select.js';
 import { BUILTIN_PRESET_IDS } from '../../lib/builtin-presets.js';
 import { normalizeToolCallRetryMax } from '../../lib/iter-tool-calling.js';
-import { initializePromptDefaults } from '../../lib/prompt-values.js';
+import { initializePromptDefaults, reseedCjkPromptDefaults } from '../../lib/prompt-values.js';
 import {
     MODULE_NAME,
     PROMPT_DEFAULTS,
@@ -44,7 +44,7 @@ export function ensureSettings() {
     delete settings.plainTextFunctionCallMode;
     settings.toolCallRetryMax = normalizeToolCallRetryMax(settings.toolCallRetryMax, defaultSettings.toolCallRetryMax);
     delete settings.maxJournalEntries;
-    if (initializePromptDefaults(settings, PROMPT_DEFAULTS)) {
+    if (initializePromptDefaults(settings, PROMPT_DEFAULTS) || reseedCjkPromptDefaults(settings, PROMPT_DEFAULTS)) {
         saveSettingsDebounced();
     }
 }

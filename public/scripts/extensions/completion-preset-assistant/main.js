@@ -4,7 +4,7 @@
 import { ensureSimulationReviewLocaleData } from '../../iteration-library/simulation-review/i18n/index.js';
 import { escapeHtml } from '../../lib/html-escape.js';
 import { openSkillManagerPanel } from '../../skills/skill-manager-panel.js';
-import { initializePromptDefaults } from '../../lib/prompt-values.js';
+import { initializePromptDefaults, reseedCjkPromptDefaults } from '../../lib/prompt-values.js';
 import { cloneJsonValue, isPlainObject } from '../json-state-journal.js';
 import {
     MODULE_NAME,
@@ -60,7 +60,7 @@ function ensureSettings() {
             mutated = true;
         }
     }
-    if (initializePromptDefaults(settings, PROMPT_DEFAULTS) || mutated) {
+    if (initializePromptDefaults(settings, PROMPT_DEFAULTS) || reseedCjkPromptDefaults(settings, PROMPT_DEFAULTS) || mutated) {
         saveSettingsDebounced();
     }
     return settings;

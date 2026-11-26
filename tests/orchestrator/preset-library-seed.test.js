@@ -105,7 +105,7 @@ describe('preset-library: director factory seeds two entries on fresh install', 
         const full = settings.presetLibraries.director['default-full'];
         const ids = full.subAgents.map(a => a.id);
         expect(ids).toContain('memory_curator');
-        expect(full.name).toBe('Default (记忆图 + 搜索)');
+        expect(full.name).toBe('Default (Memory Graph + Search)');
     });
 
     test('default entry does NOT have memory_curator (Minimal preset content carried through)', () => {
@@ -114,7 +114,7 @@ describe('preset-library: director factory seeds two entries on fresh install', 
         const minimal = settings.presetLibraries.director['default'];
         const ids = minimal.subAgents.map(a => a.id);
         expect(ids).not.toContain('memory_curator');
-        expect(minimal.name).toBe('Default (无记忆图，无搜索)');
+        expect(minimal.name).toBe('Default (No Memory Graph, No Search)');
     });
 });
 

@@ -33,6 +33,7 @@ import {
     classifyExtractionMutation,
 } from './extraction-schedule.js';
 import { readStoredPrompt, renderExtractionTemplate, resolveExtractionTemplate } from './prompt-units.js';
+import { reseedNodeTypeSchemaPrompts } from './prompt-reseed.js';
 export { DEFAULT_PER_TYPE_INSTRUCTIONS, computeActiveExtractionTypes };
 import {
     configure as configureCharacterOverrides,
@@ -512,6 +513,13 @@ function ensureSettings() {
     const normalizedAdvanced = normalizeAdvancedSettings(extension_settings[MODULE_NAME], defaultSettings);
     for (const key of Object.keys(ADVANCED_SETTING_DEFAULTS)) {
         extension_settings[MODULE_NAME][key] = normalizedAdvanced[key];
+    }
+
+    // Existing installs froze the Chinese node-type hints/instructions on first
+    // run; refresh any that still carry CJK now that the shipped text is
+    // English (no-op once done).
+    if (reseedNodeTypeSchemaPrompts(extension_settings[MODULE_NAME])) {
+        saveSettingsDebounced();
     }
 
     // Legacy migration: convert old embeddingSource/embeddingModel + rerankSource/rerankModel

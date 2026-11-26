@@ -10,7 +10,7 @@ import {
     LOREBOOK_POSITION_SCHEMA_VERSION,
     SUPPORTED_WORLD_INFO_POSITIONS,
 } from './defaults.js';
-import { initializePromptDefaults, requireStoredPrompt } from '../../lib/prompt-values.js';
+import { initializePromptDefaults, requireStoredPrompt, reseedCjkPromptDefaults } from '../../lib/prompt-values.js';
 import { createSearchRunPanel } from './run-panel.js';
 import {
     buildLastUserAnchor,
@@ -197,7 +197,8 @@ function ensureSettings() {
     settings.agentApiPresetName = String(settings.agentApiPresetName ?? DEFAULT_SETTINGS.agentApiPresetName).trim();
     settings.agentPresetName = String(settings.agentPresetName ?? DEFAULT_SETTINGS.agentPresetName).trim();
     settings.includeWorldInfoWithPreset = Boolean(settings.includeWorldInfoWithPreset ?? DEFAULT_SETTINGS.includeWorldInfoWithPreset);
-    if (initializePromptDefaults(settings, { agentSystemPrompt: DEFAULT_SETTINGS.agentSystemPrompt })) {
+    if (initializePromptDefaults(settings, { agentSystemPrompt: DEFAULT_SETTINGS.agentSystemPrompt })
+        || reseedCjkPromptDefaults(settings, { agentSystemPrompt: DEFAULT_SETTINGS.agentSystemPrompt })) {
         saveSettingsDebounced();
     }
     settings.toolCallRetryMax = normalizeToolCallRetryMax(settings.toolCallRetryMax, DEFAULT_SETTINGS.toolCallRetryMax);
