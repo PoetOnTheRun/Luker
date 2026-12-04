@@ -991,7 +991,7 @@ describe('request-inspector: slim /list, server-side search, and /events SSE', (
         expect(summary).not.toHaveProperty('responseText');
         expect(summary.attribution).toEqual({
             kind: 'memory',
-            label: '记忆图 · 召回规划',
+            label: 'Memory graph · recall planning',
             guessed: true,
         });
 

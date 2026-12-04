@@ -297,7 +297,7 @@ describe('workbench Ask model & source readers', () => {
             id: 'srv-main-1',
             type: 'chat',
             attribution: { kind: 'other', label: '其他', guessed: true },
-        }, { mainReplyIds: new Set(['srv-main-1']) })).toEqual({ kind: 'main', label: '主模型回复', guessed: false });
+        }, { mainReplyIds: new Set(['srv-main-1']) })).toEqual({ kind: 'main', label: 'Main model reply', guessed: false });
         expect(attribute({ messageCount: 30 }).kind).toBe('main');
         expect(attribute({ messageCount: 2 }).kind).toBe('other');
 
