@@ -1,9 +1,11 @@
 import { describe, test, expect, beforeEach, afterEach } from '@jest/globals';
-import { importBundledSkills, ensureFreshInstallPopulate } from '../../src/skills/bundled.js';
+import { importBundledSkills, ensureFreshInstallPopulate, reseedLegacyBundledSkills, buildBundledManifest } from '../../src/skills/bundled.js';
+import { LEGACY_BUNDLED_SKILL_HASHES } from '../../src/skills/bundled-legacy-hashes.js';
 import { createSkillRepository } from '../../src/skills/repository.js';
 import { promises as fs } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 describe('bundled skills', () => {
     let userRoot, defaultRoot, repo;
@@ -123,5 +125,71 @@ describe('bundled skills', () => {
         expect(r2.installed).toBe(0);
         expect(r2.replaced).toBe(0);
         expect(r2.alreadyInstalled).toBe(0);
+    });
+
+    describe('reseedLegacyBundledSkills', () => {
+        async function installOldBundledA() {
+            await repo.install({
+                scope: { kind: 'global' },
+                payload: {
+                    files: [
+                        {
+                            path: 'SKILL.md',
+                            encoding: 'utf8',
+                            content: '---\nname: bundled-a\ndescription: old version\n---\n',
+                        },
+                    ],
+                },
+            });
+            const installed = await repo.inspect('bundled-a', { kind: 'global' });
+            return installed.entry.installedHash;
+        }
+
+        test('replaces a stock pre-translation bundle and is idempotent', async () => {
+            const oldHash = await installOldBundledA();
+            const legacy = { version: 1, skills: { 'bundled-a': [oldHash] } };
+
+            const first = await reseedLegacyBundledSkills({ defaultRoot, userRoot, repository: repo, legacy });
+            expect(first.skipped).toBe(false);
+            expect(first.reseeded).toEqual(['bundled-a']);
+            expect((await repo.get('bundled-a', { kind: 'global' })).description).toBe('bundled test');
+
+            const second = await reseedLegacyBundledSkills({ defaultRoot, userRoot, repository: repo, legacy });
+            expect(second.skipped).toBe(true);
+            expect(second.reseeded).toEqual([]);
+        });
+
+        test('leaves a user-edited skill alone', async () => {
+            const oldHash = await installOldBundledA();
+            const skillMd = join(userRoot, 'skills/global/bundled-a/SKILL.md');
+            await fs.appendFile(skillMd, '\nmy edit\n');
+            const editedHash = (await repo.inspect('bundled-a', { kind: 'global' })).entry.installedHash;
+            expect(editedHash).not.toBe(oldHash);
+
+            const legacy = { version: 1, skills: { 'bundled-a': [oldHash] } };
+            const result = await reseedLegacyBundledSkills({ defaultRoot, userRoot, repository: repo, legacy });
+            expect(result.reseeded).toEqual([]);
+            expect(result.skippedCustomized).toEqual([{ name: 'bundled-a', reason: 'not_a_legacy_default' }]);
+            expect(await fs.readFile(skillMd, 'utf8')).toContain('my edit');
+        });
+
+        test('counts a current bundled skill as already current', async () => {
+            await importBundledSkills({ defaultRoot, repository: repo });
+            const legacy = { version: 1, skills: { 'bundled-a': ['not-the-current-hash'] } };
+            const result = await reseedLegacyBundledSkills({ defaultRoot, userRoot, repository: repo, legacy });
+            expect(result.alreadyCurrent).toBe(1);
+            expect(result.reseeded).toEqual([]);
+        });
+
+        test('shipped legacy manifest covers every bundled skill', async () => {
+            const repoDefaultRoot = fileURLToPath(new URL('../../default', import.meta.url));
+            const manifest = await buildBundledManifest({ defaultRoot: repoDefaultRoot });
+            expect(manifest.length).toBeGreaterThan(0);
+            for (const entry of manifest) {
+                const hashes = LEGACY_BUNDLED_SKILL_HASHES.skills[entry.name];
+                expect(Array.isArray(hashes)).toBe(true);
+                expect(hashes.length).toBeGreaterThan(0);
+            }
+        });
     });
 });

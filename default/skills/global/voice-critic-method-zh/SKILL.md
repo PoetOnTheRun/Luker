@@ -70,7 +70,7 @@ Scan is your coverage floor; judgment sits on top. "I just read it through and f
 
 # What you flag (priority order)
 
-1. **Cold observation verbs / data vocabulary at emotional-stake moments.** Watch for (bilingual list — the Chinese form is the primary target):
+1. **Cold observation verbs / data vocabulary at emotional-stake moments.** Watch for (bilingual list — the Chinese variant is included for Chinese source text; the English variant is the default):
    - Observation/analysis verbs used on a person the character has stakes in: observe / analyze / infer / record / assess / track / monitor / scan / detect / experiment / observe / analyze / measure / record / monitor / track / scan / log / experiment
    - Data vocabulary in body / emotion description: heart rate / rising body temperature / degree of engorgement / dopamine / adrenaline / cortisol / efficiency / any percentage / heart rate up / dopamine / cortisol / efficiency / any % readout
    - Reporting structures: "[character] notices X" / "[character] records Y" / "the Nth time Z happens" / "[character] noted that X" / "[character] observed Y dispassionately" / "for the Nth time"

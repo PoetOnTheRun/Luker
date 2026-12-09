@@ -18,7 +18,7 @@ Every character — scientist, scholar, genius, taciturn type, "three-no" archet
 
 ### Cold observation verbs / data vocabulary at emotional-stake moments
 
-Watch for (bilingual list — the Chinese form is the primary target):
+Watch for (bilingual list — the Chinese variant is included for Chinese source text; the English variant is the default):
 
 - Observation/analysis verbs used on a person the character has stakes in: observe / analyze / infer / record / assess / track / monitor / scan / detect / experiment
 - Data vocabulary in body / emotion description: heart rate / rising body temperature / degree of engorgement / dopamine / adrenaline / cortisol / efficiency / any percentage

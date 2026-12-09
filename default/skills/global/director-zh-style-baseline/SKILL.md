@@ -1,6 +1,6 @@
 ---
 name: director-zh-style-baseline
-description: Chinese RP language baseline — bilingual signals are Chinese-first; in-world time frames use Chinese phrasings.
+description: Chinese-language surface forms — Chinese phrasing to recognize in source text; the default profile's prompts are English.
 metadata:
   author: Luker Team
   version: 1.0.0
@@ -8,46 +8,46 @@ metadata:
 
 # director-zh-style-baseline
 
-This skill is the Chinese-RP style baseline for the default director RP profile. The default profile targets Chinese-language RP as the primary use case, and many of the pattern lists in the sub-agent prompts (especially `voice_critic`) are bilingual but list the Chinese form first. This skill consolidates the Chinese-specific markers so all agents share the baseline.
+This skill catalogs Chinese-language surface forms that can appear in the source RP text. The default director profile's prompts are English; use this list to recognize Chinese phrasings in user/character text and to keep them out of structured fields. It is not an instruction to write in Chinese.
 
-## Bilingual signal lists — Chinese form is primary
+## Bilingual signal lists — source-text variants
 
-When the original prompts list a pattern to avoid (cold observation verb, data vocabulary, meta-narration leak, etc.), the Chinese form is typically the primary form and the English is the fallback. Examples:
+When a pattern list is bilingual, the Chinese variant is included so reviewers can recognize it in Chinese source text; the English variant is the default output form. Examples:
 
-### Cold observation verbs (Chinese primary)
+### Cold observation verbs
 
 observe / analyze / infer / record / assess / track / monitor / scan / detect / experiment / observe / analyze / measure / record / monitor / track / scan / log / experiment
 
-### Data vocabulary in body / emotion description (Chinese primary)
+### Data vocabulary in body / emotion description
 
 heart rate / rising body temperature / degree of engorgement / dopamine / adrenaline / cortisol / efficiency / any percentage / heart rate up / dopamine / cortisol / efficiency / any % readout
 
-### Reporting structures (Chinese primary)
+### Reporting structures
 
 "[character] notices X" / "[character] records Y" / "the Nth time Z happens" / "[character] noted that X" / "[character] observed Y dispassionately" / "for the Nth time"
 
-### Detached framing (Chinese primary)
+### Detached framing
 
 "[character] as if observing a rare animal" / "in a stating-a-fact tone" / "coldly points out" / "with clinical detachment"
 
-### Reporting-style dialogue (Chinese primary)
+### Reporting-style dialogue
 
 - ✗ "your heart is beating fast" / ✓ "it's beating so loud……"
 - ✗ "I'm already prepared" / ✓ "I want……"
 - ✗ "mission complete" / ✓ "it's done"
 
-## Meta-narration shapes — Chinese-specific examples
+## Meta-narration shapes — Chinese-language examples
 
 ### Config-label leakage (Class A)
 
-Author-side config labels in Chinese: world book / character card / memory graph / notes — all of these are author-substrate names that must NOT appear in-prose. Common leakage shapes:
+Author-side config labels — world book / character card / memory graph / notes (and their Chinese equivalents) — are author-substrate names that must NOT appear in-prose. Common leakage shapes:
 - "this is the Y like the kind written in X"
 - "this is the Y like the kind written in the world book"
 - "according to X / acting per X / embodying X"
 
 ### Platform-frame leakage (Class B)
 
-Turn / round / reply structure used as a time anchor (the most common Chinese-RP failure mode):
+Turn / round / reply structure used as a time anchor (a common failure mode in Chinese-language source text):
 - "last round" / "last turn" / "last reply" / "this round" / "this turn" / "last interaction"
 
 Conversation-as-artifact references:
@@ -62,7 +62,7 @@ User-as-referent:
 Interface references:
 - "chat interface" / "here" when "here" refers to the chat rather than an in-world location
 
-## In-world time frames — Chinese preferred forms
+## In-world time frames — English forms
 
 When the narrator looks back at past events, use IN-WORLD time frames:
 
@@ -78,6 +78,6 @@ Sanity test: would the in-world character have a concept for this time anchor? A
 
 The event-summary writing rules (see `event-summary-rules-zh`) forbid quoted dialogue (corner-bracket and straight quotes) inside summary text. In narrative prose this is allowed, but be aware that all ASCII / CJK quote variants are tracked as dialogue markers when the voice_critic / memory_curator scan looks for paraphrase residue or quoted dialogue leaking into structured fields.
 
-## Diagnostic question for Chinese-RP authoring
+## Diagnostic question for Chinese-language source text
 
-When evaluating a candidate phrasing, ask: "Does this line read like a real person living this moment, or like a security camera recording it?" (Does this line read like a living being having this moment, or like a security camera recording it?) — the data-person failure mode is the most common cliche in Chinese-RP, and this is the single sharpest filter.
+When evaluating a candidate phrasing, ask: "Does this line read like a real person living this moment, or like a security camera recording it?" — the data-person failure mode is common in Chinese-language source text, and this is the single sharpest filter.

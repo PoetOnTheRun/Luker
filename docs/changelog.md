@@ -29,6 +29,7 @@ This changelog covers every Luker release, from v1.0.0 to the current developmen
 - Optimized chat saves to reuse detached chat snapshots and avoid redundant full-history clones.
 - Optimized solo character chat loading to fetch full character data and chat history in parallel.
 - Moved active World Info preloading on chat switch to the background.
+- Added a version-gated reseed for bundled skills and custom copies of factory orchestrator presets so the English prompt translation reaches existing installs without overwriting user edits, and removed the remaining Chinese-first framing from the shipped director skills.
 
 ### Presets
 

@@ -10,7 +10,9 @@
  * (defaults.js / director-default-prompt.js / loop-default-prompt.js) does not
  * reach an existing install. This walks each factory-preset entry (matched to
  * the freshly built factory preset by collection key and, inside arrays, by
- * `id`), and replaces only the strings that still carry CJK.
+ * `id`), and replaces only the strings that still carry CJK. A custom preset
+ * whose id/name changed is matched by its agent-id list when that list is a
+ * structural copy of exactly one factory preset.
  *
  * User presets, user-added agents/columns, and text the user already rewrote in
  * English are left untouched. Runs at most once, so a value later retyped in
@@ -20,8 +22,40 @@
 import { hasResidualCjk } from '../../lib/prompt-values.js';
 import { createFactoryPresetForMode, ORCH_EXECUTION_MODES } from './defaults.js';
 
-const RESEED_VERSION = 1;
+const RESEED_VERSION = 2;
 const VERSION_KEY = 'presetReseedVersion';
+
+/**
+ * Signature of an entry's id-bearing agent list. Director presets use
+ * `subAgents`; agenda presets use `agents`. Returns null when the entry has no
+ * such list, so shapes without agents are never matched structurally.
+ *
+ * @param {any} entry
+ * @returns {string|null}
+ */
+function agentSignature(entry) {
+    const agents = Array.isArray(entry?.subAgents)
+        ? entry.subAgents
+        : (Array.isArray(entry?.agents) ? entry.agents : null);
+    if (!agents || agents.length === 0) return null;
+    const ids = agents.map((agent) => String(agent?.id || '').trim());
+    if (ids.some((id) => !id)) return null;
+    return ids.slice().sort().join('\u0000');
+}
+
+/**
+ * Find the single factory preset this entry is a structural copy of.
+ *
+ * @param {any} entry
+ * @param {any[]} freshEntries
+ * @returns {object|null}
+ */
+function findStructuralFactoryMatch(entry, freshEntries) {
+    const signature = agentSignature(entry);
+    if (!signature) return null;
+    const matches = freshEntries.filter((freshEntry) => agentSignature(freshEntry) === signature);
+    return matches.length === 1 ? matches[0] : null;
+}
 
 /** Recursively replace CJK-bearing strings in `target` with `source` at the same path. */
 function replaceCjkStrings(target, source, state) {
@@ -54,6 +88,20 @@ function replaceCjkStrings(target, source, state) {
 }
 
 /**
+ * Replace CJK prompt text in a structural copy while preserving the user's
+ * preset name (a UI label, not a prompt).
+ *
+ * @param {any} target
+ * @param {any} source
+ * @param {{changed: boolean}} state
+ */
+function replaceCjkPromptsPreservingName(target, source, state) {
+    const name = target?.name;
+    replaceCjkStrings(target, source, state);
+    if (typeof name === 'string' && target.name !== name) target.name = name;
+}
+
+/**
  * Re-seed factory-preset prompt text that is still Chinese.
  *
  * @param {{ presetLibraries?: object }} settings orchestrator settings scope
@@ -69,13 +117,18 @@ export function reseedFactoryPresetPrompts(settings) {
             const library = libraries[mode];
             if (!library || typeof library !== 'object') continue;
             const fresh = createFactoryPresetForMode(mode);
+            const freshEntries = Array.isArray(fresh) ? fresh : [fresh];
             const freshById = new Map(
-                (Array.isArray(fresh) ? fresh : [fresh])
-                    .map((entry) => [String(entry.id || 'default'), entry]),
+                freshEntries.map((entry) => [String(entry.id || 'default'), entry]),
             );
             for (const [id, entry] of Object.entries(library)) {
                 const freshEntry = freshById.get(id);
-                if (freshEntry) replaceCjkStrings(entry, freshEntry, state);
+                if (freshEntry) {
+                    replaceCjkStrings(entry, freshEntry, state);
+                    continue;
+                }
+                const structuralMatch = findStructuralFactoryMatch(entry, freshEntries);
+                if (structuralMatch) replaceCjkPromptsPreservingName(entry, structuralMatch, state);
             }
         }
     }

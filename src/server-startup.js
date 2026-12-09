@@ -62,7 +62,7 @@ import { router as docsRouter } from './endpoints/docs.js';
 import { createSkillsRouter } from './endpoints/skills.js';
 import { createSkillRepository } from './skills/repository.js';
 import { createMemoryIndex } from './skills/memory-index.js';
-import { ensureFreshInstallPopulate } from './skills/bundled.js';
+import { ensureFreshInstallPopulate, reseedLegacyBundledSkills } from './skills/bundled.js';
 import { runGatedWrite } from './sync/in-progress-gate.js';
 import { wsTicketRouter } from './ws-ticket-router.js';
 import { generationControlRouter } from './endpoints/generation-control.js';
@@ -183,8 +183,11 @@ export function setupPrivateEndpoints(app) {
     // in the server. ensureFreshInstallPopulate is itself a no-op if the
     // user already has any skills in their global scope, so a corrupted
     // populatedUsers cache (e.g. across server restarts) does not duplicate.
-    // Populate failures are logged and swallowed: a broken default/skills
-    // tree should never block the user from listing their existing skills.
+    // reseedLegacyBundledSkills then refreshes stock skills whose installed
+    // hash is a known pre-translation bundle; current and user-edited skills
+    // are left alone, and a marker file keeps the pass one-shot.
+    // Failures are logged and swallowed: a broken default/skills tree should
+    // never block the user from listing their existing skills.
     const populatedUsers = new Set();
 
     function getSkillResources(req) {
@@ -220,16 +223,19 @@ export function setupPrivateEndpoints(app) {
                 const defaultRoot = app.get('lukerDefaultRoot');
                 if (defaultRoot && req.user?.directories?.root) {
                     const userRoot = req.user.directories.root;
-                    await runGatedWrite({ handle, userRoot }, () => ensureFreshInstallPopulate({
-                        defaultRoot,
-                        userRoot,
-                    }));
+                    const reseed = await runGatedWrite({ handle, userRoot }, async () => {
+                        await ensureFreshInstallPopulate({ defaultRoot, userRoot });
+                        return await reseedLegacyBundledSkills({ defaultRoot, userRoot });
+                    });
+                    if (reseed.reseeded.length > 0) {
+                        console.log(`[skills] Refreshed ${reseed.reseeded.length} legacy bundled skill(s) for ${handle}: ${reseed.reseeded.join(', ')}`);
+                    }
                 }
             }
         } catch (e) {
-            // Don't block the request on populate failure; bundled skills are
-            // a convenience, not a correctness requirement.
-            console.warn('[skills] ensureFreshInstallPopulate failed:', e?.message ?? e);
+            // Don't block the request on populate/reseed failure; bundled
+            // skills are a convenience, not a correctness requirement.
+            console.warn('[skills] bundled skill populate/reseed failed:', e instanceof Error ? e.message : e);
         }
         next();
     }, createSkillsRouter({

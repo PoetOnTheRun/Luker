@@ -3,6 +3,10 @@ import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { createSkillRepository } from './repository.js';
 import { parseSkillFrontmatter } from './frontmatter-parser.js';
+import { LEGACY_BUNDLED_SKILL_HASHES } from './bundled-legacy-hashes.js';
+
+const RESEED_MARKER = '.bundled-reseed.json';
+const GLOBAL_SCOPE = Object.freeze({ kind: 'global' });
 
 /**
  * Bundled-skill mirror logic.
@@ -37,6 +41,20 @@ export async function ensureFreshInstallPopulate({ defaultRoot, userRoot }) {
 }
 
 /**
+ * Read a bundled skill directory into the install payload shape.
+ *
+ * @param {string} defaultRoot - root containing skills/global/.
+ * @param {string} name - skill directory name.
+ * @returns {Promise<Array<object>|null>} payload files, or null when absent.
+ */
+async function collectBundledSkillPayload(defaultRoot, name) {
+    const skillDir = join(defaultRoot, 'skills/global', name);
+    const stat = await fs.stat(skillDir).catch(() => null);
+    if (!stat || !stat.isDirectory()) return null;
+    return await collectFilesAsPayload(skillDir);
+}
+
+/**
  * Explicit "Import bundled" button backend.
  * Overwrites all same-named global skills with bundled versions; adds new ones.
  * Reports `alreadyInstalled` separately so the UI can distinguish "nothing
@@ -55,12 +73,10 @@ export async function importBundledSkills({ defaultRoot, repository }) {
     let replaced = 0;
     let alreadyInstalled = 0;
     for (const name of items) {
-        const skillDir = join(defaultGlobal, name);
-        const stat = await fs.stat(skillDir).catch(() => null);
-        if (!stat || !stat.isDirectory()) continue;
-        const files = await collectFilesAsPayload(skillDir);
+        const files = await collectBundledSkillPayload(defaultRoot, name);
+        if (!files) continue;
         const result = await repository.install({
-            scope: { kind: 'global' },
+            scope: GLOBAL_SCOPE,
             payload: { files },
             conflictStrategy: 'replace',
         });
@@ -69,6 +85,94 @@ export async function importBundledSkills({ defaultRoot, repository }) {
         else if (result.action === 'already_installed') alreadyInstalled++;
     }
     return { installed, replaced, alreadyInstalled };
+}
+
+/**
+ * One-time, version-gated refresh of stock bundled skills that still match a
+ * known pre-translation bundle hash.
+ *
+ * `ensureFreshInstallPopulate` only mirrors the bundled tree into an empty
+ * user skills directory, so translating `default/skills/global/` never reaches
+ * an install that already populated it. This replaces a skill only when its
+ * installed hash is in the legacy manifest; current bundled text and
+ * user-edited skills (hashes outside the manifest) are left untouched. The
+ * marker file makes the pass idempotent, so a user who later edits an
+ * installed skill in the source language is not clobbered on the next start.
+ *
+ * @param {object} [opts]
+ * @param {string} [opts.defaultRoot] - root containing skills/global/.
+ * @param {string} [opts.userRoot] - user data root.
+ * @param {{inspect: Function, install: Function}} [opts.repository] - SkillRepository instance (created if omitted).
+ * @param {{version:number, skills:Record<string, readonly string[]>}} [opts.legacy]
+ *        Manifest of known legacy bundle hashes; defaults to the shipped one.
+ * @returns {Promise<{reseeded:string[], skippedCustomized:Array<{name:string, reason:string}>,
+ *   skippedMissing:string[], alreadyCurrent:number, version:number, skipped:boolean}>}
+ */
+export async function reseedLegacyBundledSkills(opts = {}) {
+    const {
+        defaultRoot,
+        userRoot,
+        repository,
+        legacy = /** @type {any} */ (LEGACY_BUNDLED_SKILL_HASHES),
+    } = opts;
+    const version = Number(legacy?.version || 0);
+    const none = { reseeded: [], skippedCustomized: [], skippedMissing: [], alreadyCurrent: 0, version, skipped: true };
+    if (!defaultRoot || !userRoot || version <= 0) return none;
+
+    const markerPath = join(userRoot, 'skills', RESEED_MARKER);
+    try {
+        const marker = JSON.parse(await fs.readFile(markerPath, 'utf8'));
+        if (Number(marker?.version || 0) >= version) return none;
+    } catch (e) {
+        const err = /** @type {NodeJS.ErrnoException} */ (e);
+        if (err?.code !== 'ENOENT' && !(err instanceof SyntaxError)) throw err;
+        // Missing or malformed marker: run the pass.
+    }
+
+    const repo = repository || createSkillRepository(userRoot);
+    const manifest = await buildBundledManifest({ defaultRoot });
+    const reseeded = [];
+    const skippedCustomized = [];
+    const skippedMissing = [];
+    let alreadyCurrent = 0;
+
+    for (const bundled of manifest) {
+        const legacyHashes = new Set(legacy?.skills?.[bundled.name] || []);
+        if (legacyHashes.size === 0) continue;
+        const installed = await repo.inspect(bundled.name, GLOBAL_SCOPE);
+        if (installed.status === 'missing') {
+            skippedMissing.push(bundled.name);
+            continue;
+        }
+        if (installed.status !== 'valid' || !installed.entry) {
+            skippedCustomized.push({ name: bundled.name, reason: 'corrupt' });
+            continue;
+        }
+        if (installed.entry.installedHash === bundled.installedHash) {
+            alreadyCurrent++;
+            continue;
+        }
+        if (!legacyHashes.has(installed.entry.installedHash)) {
+            skippedCustomized.push({ name: bundled.name, reason: 'not_a_legacy_default' });
+            continue;
+        }
+        const files = await collectBundledSkillPayload(defaultRoot, bundled.name);
+        if (!files) {
+            skippedMissing.push(bundled.name);
+            continue;
+        }
+        const result = await repo.install({
+            scope: GLOBAL_SCOPE,
+            payload: { files },
+            conflictStrategy: 'replace',
+        });
+        if (result.action === 'installed' || result.action === 'replaced') reseeded.push(bundled.name);
+        else alreadyCurrent++;
+    }
+
+    await fs.mkdir(join(userRoot, 'skills'), { recursive: true });
+    await fs.writeFile(markerPath, `${JSON.stringify({ version, updatedAt: new Date().toISOString() })}\n`);
+    return { reseeded, skippedCustomized, skippedMissing, alreadyCurrent, version, skipped: false };
 }
 
 async function collectFilesAsPayload(rootDir) {
